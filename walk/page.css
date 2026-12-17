@@ -342,3 +342,12 @@ dialog:has(.chapters){max-height:98svh;width:max(630px,min(131.55svh,1500px))}
 .plans img{height:auto;object-fit:contain;outline:1px solid #e8ddbe30;outline-offset:-1px}
 @media(min-width:1051px) and (max-width:1300px){nav{gap:1.85vw}}
 @media(max-width:840px){.plans{grid-template-columns:1fr}.plans,.plans>div{gap:30px}}
+.openPlan{display:block;width:100%;cursor:zoom-in}
+.openPlan:hover img,.openPlan:focus-visible img{outline-color:var(--gold)}
+#media:has(.fullPlan){inset:0;margin:0;border:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;background:#050909}
+.frame:has(.fullPlan){position:relative;width:100%;height:100%;background:#050909}
+#media .fullPlan{width:100%;height:100%;max-height:none;object-fit:contain;cursor:zoom-out;background:transparent}
+.fullPlan+.row{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));padding:0}
+.fullPlan+.row span{display:none}
+.fullPlan+.row #dismiss{width:46px;height:46px;background:#050909de;color:var(--fg)}
+.fullPlan+.row #dismiss:hover{color:var(--gold)}

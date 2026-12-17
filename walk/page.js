@@ -214,6 +214,33 @@ $$('.lang a').forEach(a=>a.onclick=()=>{
  a.hash=current?current[0]:'top'
 })
 const dialog=$('#media'),frame=$('.frame')
+for(const image of $$('.plans img')){
+ const title=image.closest('figure').querySelector('figcaption').textContent
+ const open=document.createElement('button')
+ open.className='openPlan'
+ open.setAttribute('aria-label',t('Ampliar mapa de ','Enlarge map of ')+title)
+ open.setAttribute('aria-haspopup','dialog')
+ image.replaceWith(open)
+ open.append(image)
+ open.onclick=()=>{
+  show('<img class="fullPlan" draggable="false">',title)
+  const full=$('.fullPlan')
+  full.src=image.currentSrc||image.src
+  full.alt=image.alt
+  full.onclick=()=>dialog.close()
+  if(document.fullscreenEnabled&&!document.fullscreenElement){
+   frame.requestFullscreen().catch(()=>{ /* The dialog still fills the viewport. */ })
+  }
+ }
+}
+document.addEventListener('fullscreenchange',()=>{
+ if(document.fullscreenElement===frame){
+  if(!dialog.open)document.exitFullscreen().catch(()=>{})
+ }else if(dialog.open&&$('.fullPlan'))dialog.close()
+})
+dialog.addEventListener('close',()=>{
+ if(document.fullscreenElement===frame)document.exitFullscreen().catch(()=>{})
+})
 let currentPic=0
 function shot(i,center=true){
  currentPic=(i+pics.length)%pics.length
@@ -225,7 +252,7 @@ function shot(i,center=true){
  $$('.thumbs button').forEach((b,j)=>b.setAttribute('aria-pressed',j===currentPic))
  const rail=$('.thumbs'),b=rail.children[currentPic]
  if(center)rail.scrollTo({left:b.offsetLeft-(rail.clientWidth-b.clientWidth)/2,behavior:reduced?'instant':'smooth'})
- if(dialog.open&&$('.frame img')){ $('.frame img').src=$('#scene').src;$('.frame img').alt=title;$('.frame span').textContent=$('#count').textContent+'  ·  '+title }
+ if(dialog.open&&$('.frame img:not(.fullPlan)')){ $('.frame img:not(.fullPlan)').src=$('#scene').src;$('.frame img:not(.fullPlan)').alt=title;$('.frame span').textContent=$('#count').textContent+'  ·  '+title }
 }
 shot(0,false)
 $('#prev').onclick=()=>shot(currentPic-1);$('#next').onclick=()=>shot(currentPic+1)
@@ -241,7 +268,7 @@ dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
 dialog.onclose=()=>{frame.innerHTML=''}
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape')menu(false)
- if((dialog.open&&$('.frame img'))||(!dialog.open&&e.target.closest('#gallery'))){
+ if((dialog.open&&$('.frame img:not(.fullPlan)'))||(!dialog.open&&e.target.closest('#gallery'))){
   if(e.key==='ArrowRight')shot(currentPic+1)
   if(e.key==='ArrowLeft')shot(currentPic-1)
  }
