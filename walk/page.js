@@ -1,0 +1,350 @@
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)]
+const base='./walk/'
+const url=new URL(location.href)
+let preferred
+try{preferred=localStorage.getItem('lang')}catch{}
+const en=(url.searchParams.get('lang')||preferred||'es')==='en'
+const t=(a,b)=>en?b:a
+document.documentElement.lang=t('es','en')
+if(en)$('meta[name=description]').content="A boy and his dog in a Unity 6 survival horror game. Explore the level design, game systems, 3D art and playtests behind The Last Walk Together."
+const icon=n=>`<svg aria-hidden="true"><use href="#${n}"/></svg>`
+const num=n=>String(n).padStart(2,'0')
+if(['en','es'].includes(url.searchParams.get('lang')))try{localStorage.setItem('lang',document.documentElement.lang)}catch{}
+const nav=[['project',t('Proyecto','Project')],['gallery',t('Escenarios','Locations')],['model',t('Farol 3D','3D lantern')],['systems',t('Sistemas','Systems')],['lab',t('Pruebas','Testing')]]
+const pics=[
+['touch',t('El paseo','The walk'),t('En esta toma me acerco a Mateo. Bajo la cámara a su altura para que el jugador vea cómo Miguel se arrodilla y el perro levanta la cabeza.','In this shot, I approach Mateo. I lower the camera to his height to show Miguel kneeling and the dog lifting his head.')],
+['park',t('El parque','The park'),t('La fuente sirve de referencia cuando Miguel se aleja a buscar la pelota. El jugador aprende a seguir el rastro de Mateo en un lugar donde puede equivocarse sin peligro.','The fountain gives players a landmark while looking for the ball. They learn to follow Mateo’s scent trail somewhere it is safe to make mistakes.')],
+['gap',t('La verja','The fence'),t('La cámara se acerca a la verja. Al otro lado hay espacio suficiente para Mateo. Es el primer ensayo de una regla que vuelve en el refugio.','The camera closes in on the fence. There is just enough room for Mateo. This introduces a rule that returns in the shelter.')],
+['living',t('La casa','Home'),t('El sofá, el cuenco y la mesa sitúan a la familia en un espacio pequeño. Dar de comer a Mateo cambia el ritmo antes de que llegue la noche.','The sofa, the bowl and the table situate the family in a small space. Feeding Mateo slows the pace before night falls.')],
+['night',t('La irrupción','The break-in'),t('El salón que hace un momento parecía seguro se convierte en un espacio de combate. La distancia al enemigo importa más que la fuerza del golpe.','The living room that felt safe moments ago becomes a combat space. Distance to the enemy matters more than the strength of the blow.')],
+['escape',t('La huida','The escape'),t('Tras escapar por la ventana, Miguel tiene que cruzar el barrio a oscuras. El azul de la calle deja que las luces cálidas recorten el camino.','After escaping through a window, Miguel has to cross the neighbourhood in the dark. Warm pools of light mark a path through the blue streets.')],
+['annex',t('Estación de bombeo','Pumping station'),t('La puerta principal no basta. El jugador lee el espacio entre depósitos, cajas y tuberías para encontrar otra entrada.','The main door is not enough. Players read the gaps between tanks, crates and pipes to find another way in.')],
+['lever',t('El conducto','The duct'),t('Miguel despeja la entrada y deja una luz. Mateo puede cruzar hasta una palanca que el niño no alcanza.','Miguel clears the entrance and leaves a light. Mateo can cross to a lever the boy cannot reach.')],
+['maze',t('El laberinto','The maze'),t('El encuadre elevado deja ver los cruces. Al pisar una zona de alarma, la luz roja avisa del peligro antes de que aparezca la bestia.','The high camera reveals intersections. When an alarm is triggered, red light signals danger before the beast appears.')],
+['hide',t('La taquilla','The locker'),t('Dentro de la taquilla el campo de visión se reduce a unas rendijas. Para decidir cuándo salir hay que observar el pasillo y escuchar.','Inside a locker the view narrows to a few slits. To decide when to leave, players have to watch the corridor and listen.')],
+['tanks',t('Generadores','Generators'),t('El cuadro eléctrico conecta un puzle de rotación con las puertas de la sala. El cambio de luz permite comprobar el resultado desde lejos.','The switchboard ties a rotation puzzle to the room’s doors. The change in lighting makes the result visible from a distance.')],
+['pit',t('El foso','The pit'),t('La pasarela amarilla dibuja el recorrido sobre el agua. Las válvulas y el vapor marcan los puntos de interacción.','A yellow walkway traces the route over water. Valves and bursts of steam mark points of interaction.')],
+['exit',t('La esclusa','The airlock'),t('El panel y la palanca devuelven el control al jugador antes de la carrera final. El hueco iluminado enmarca la salida.','The panel and lever give players control before the final run. The lit opening frames the exit.')],
+['rest',t('El refugio','The shelter'),t('Después del ruido de la estación, la cámara vuelve a los dos protagonistas. El farol que resolvía un puzle ahora ilumina el descanso.','After the noise of the station, the camera returns to the pair. The lantern that solved a puzzle now lights their resting place.')]
+]
+const tech=[
+['radial',t('Las órdenes de Mateo','Giving Mateo orders'),t('El jugador puede llamar a Mateo, pedirle que traiga la pelota o seguir su rastro. El olfato solo señala pistas que ya se descubrieron y siguen pendientes. Al resolverlas, dejan de competir por la atención.','Players can call Mateo, ask him to fetch the ball or follow his scent trail. Scent highlights only discovered, unresolved clues. Once a clue is solved, it stops competing for attention.'),'DogRecallController · ScentScanController · IScentHint',t('Menú radial en la escena de pruebas','Radial menu in the test scene')],
+['night',t('Esquivar y responder','Dodge and counter'),t('El ataque del enemigo abre una ventana para esquivar. Una esquiva precisa da paso al contraataque. El barrido del arma comprueba el contacto durante el movimiento y el efecto de cámara subraya el impacto.','An incoming attack opens a dodge window. A precise dodge leads into a counter. A weapon sweep checks contact during the swing and a camera effect emphasises the hit.'),'PerfectDodgeFeedback · MeleeHitSweep · BatCinematicImpact',t('Combate en el salón','Living room combat')],
+['alarm',t('Sigilo y sonido','Stealth and sound'),t('Una alarma cambia la lectura del pasillo. El jugador puede ocultarse y mirar por la rendija de una taquilla. Al reducir la información visual, las pisadas de la bestia pasan a guiar la decisión de salir.','An alarm changes how players read the corridor. They can hide and look through a locker slit. With less visual information, the beast’s footsteps guide the decision to leave.'),'AnnexLabyrinthFlow · AnnexLockerPeek',t('Alarma del pasillo','Corridor alarm')],
+['grid',t('Inspección y controles','Inspection and controls'),t('Al abrir el cuadro eléctrico bloqueo el movimiento de Miguel. El mapa de acciones de inspección recibe la entrada y, al cerrar, se recupera el mapa anterior. Así, mover el cursor no desplaza al personaje.','When the switchboard opens, I lock Miguel’s movement. An inspection action map takes input and the previous map returns on exit. Moving the cursor leaves the character in place.'),'InputMapRouter · PlayerMovement · AnnexGeneratorPowerPuzzle',t('Interfaz de Unity','Unity interface')]
+]
+const films={
+ 'walk-reel':[t('Tráiler de juego','Gameplay trailer'),'duo','00:48'],
+ 'play':[t('En partida · Casa y estación','Gameplay · Home and station'),'sun','00:19'],
+ 'pet':[t('Cámara y animación · La caricia','Camera and animation · Petting Mateo'),'touch','00:07']
+}
+const movie=(id,label)=>`<button class="btn" data-film="${id}">${icon('play')}${label}<small>${films[id][2]}</small></button>`
+const mark=(i,label)=>`<div class="eyebrow"><span>${num(i)}</span> / ${label}</div>`
+const photo=(key,alt,cls='')=>`<img class="${cls}" loading="lazy" src="${base+key}.webp" alt="${alt}">`
+const control=(id,label,svg)=>`<button class="round" id="${id}" aria-label="${label}">${icon(svg)}</button>`
+const back=icon('arrow')
+const route=(l)=>{let u=new URL(location.href);u.searchParams.set('lang',l);return u.pathname+u.search}
+$('#site').innerHTML=`
+<header><div class="bar">
+<a class="brand" href="https://kmirp99.netlify.app/#unity-projects" aria-label="Portfolio · Juan Camilo Robles">${back}<i>${icon('lamp')}</i>Camilo Robles</a>
+<nav>${nav.map(([id,n])=>`<a href="#${id}">${n}</a>`).join('')}</nav>
+<div class="lang">${['es','en'].map(l=>`<a href="${route(l)}" lang="${l}" hreflang="${l}" ${document.documentElement.lang===l?'aria-current="true"':''}>${l.toUpperCase()}</a>`).join('<em>/</em>')}</div>
+${control('menuButton',t('Menú','Menu'),'menu')}</div><div class="progress"></div></header>
+<main>
+<section class="hero" id="top">
+<video id="forest" muted loop playsinline preload="none" poster="${base}forest.webp" aria-hidden="true"></video>
+<div class="heroInner">
+<h1><img src="${base}LastWalkTogether_Logo.png" alt="The Last Walk Together"></h1>
+<p>${t('Una historia de supervivencia y compañía.','A story of survival and companionship.')}</p>
+<img class="scrollwork" src="${base}Menu_Filigree.png" alt="">
+<div class="options">
+<button data-film="walk-reel">${t('Ver tráiler','Watch trailer')}</button>
+<a href="#project">${t('El proyecto','The project')}</a>
+<a href="#gallery">${t('Escenarios','Locations')}</a>
+<a href="#model">${t('Explorar en 3D','Explore in 3D')}</a>
+<a href="#circuit">${t('Jugar al puzle','Play the puzzle')}</a>
+</div></div>
+<div class="heroFoot"><span><kbd>↑</kbd> <kbd>↓</kbd> ${t('Navegar','Navigate')} &nbsp;&nbsp; <kbd>Enter</kbd> ${t('Seleccionar','Select')}</span>
+<div class="controls"><button id="sound" aria-pressed="false"><i>♪</i> ${t('Sonido','Sound')}</button><button id="motion"></button></div></div>
+</section>
+<section class="wrap intro" id="project">
+<div>${mark(1,t('El proyecto','The project'))}<h2>${t('El miedo a<br><i>separarse.</i>','The fear of<br><i>being apart.</i>')}</h2></div>
+<div><p class="lead">${t('Quería que el jugador echara de menos a Mateo en cuanto dejara de verlo. Por eso el perro que te trae la pelota en el parque es también quien puede abrirte una puerta en la oscuridad.','I wanted players to miss Mateo the moment he slipped out of sight. That’s why the dog who brings you a ball in the park is also the one who can open a door for you in the dark.')}</p>
+<p>${t('Tras el abandono de su padre, Miguel huye de casa con Mateo. El paseo por el barrio se convierte en una búsqueda de refugio entre zombis, alarmas y pasillos inundados.','After his father leaves him, Miguel flees home with Mateo. A walk through the neighbourhood turns into a search for shelter among zombies, alarms and flooded corridors.')}</p></div>
+<dl>${[[t('Autor','Author'),'Juan Camilo Robles'],[t('Mi trabajo','My role'),t('Programación, arte 3D y diseño de niveles','Programming, 3D art and level design')],[t('Herramientas','Tools'),'Unity 6 · C# · URP · Blender'],[t('Plataforma','Platform'),t('PC · Teclado y mando','PC · Keyboard and gamepad')]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>
+<div class="films">${['play','pet'].map(id=>`<button data-film="${id}">${photo(films[id][1],'')}<span>${icon('play')}${films[id][0]}<small>${films[id][2]}</small></span></button>`).join('')}</div>
+</section>
+<section id="gallery" class="wrap">
+${mark(2,t('Diseño de niveles','Level design'))}<div class="row"><h2>${t('Del parque <i>al refugio.</i>','From park <i>to shelter.</i>')}</h2>
+<div class="controls"><small id="count"></small>${control('prev',t('Anterior','Previous'),'arrow')}${control('next',t('Siguiente','Next'),'arrow')}</div></div>
+<div class="landscape"><button id="enlarge" aria-label="${t('Ampliar captura','Enlarge still')}"><img id="scene" alt="" loading="lazy"><i>${icon('expand')}</i></button>
+<article aria-live="polite"><small id="level"></small><h3 id="place"></h3><p id="caption"></p></article></div>
+<div class="thumbs">${pics.map(([key,title],i)=>`<button data-index="${i}" aria-label="${title}">${photo(key,'')}<small>${num(i+1)}</small></button>`).join('')}</div>
+</section>
+<section id="model"><div class="wrap split">
+<div id="viewer"><div id="fallback">${photo('hand',t('Farol en la mano de Miguel','Lantern in Miguel’s hand'))}</div>
+<small class="stamp">GLB &nbsp; / &nbsp; Three.js</small><div class="modelTools" hidden>
+<button id="light">${icon('lamp')}${t('Luz','Light')}</button><button id="wire">${icon('cube')}${t('Malla','Wireframe')}</button>${control('resetCam',t('Centrar modelo','Reset view'),'turn')}</div></div>
+<article>${mark(3,t('Objeto interactivo','Interactive prop'))}<h2>${t('El <i>farol.</i>','The <i>lantern.</i>')}</h2>
+<p class="lead">${t('Mateo cabe por el conducto, pero le da miedo entrar. ¿Cómo le pedirías que cruce?','Mateo fits through the duct, but he’s afraid to go in. How would you get him across?')}</p>
+<p>${t('El farol del refugio tiene dos piezas, metal y cristal. Para este visor adapté el modelo de Unity a glTF con sus texturas de color y normales. La luz se recrea en Three.js.','The shelter lantern has two parts, metal and glass. I adapted the Unity model to glTF with its colour and normal maps for this viewer. The light is recreated in Three.js.')}</p>
+<small id="modelHint" role="status">${t('Preparando modelo 3D…','Preparing 3D model…')}</small>
+<details><summary>${t('Cómo se resuelve en el juego','How it works in the game')}</summary><p>${t('Aparta las cajas y retira la rejilla. Busca el farol y déjalo en la entrada. Cuando hay luz, Mateo se asoma y puedes enviarlo a la palanca.','Move the crates and remove the grille. Find the lantern and leave it at the entrance. Once there is light, Mateo peeks in and you can send him to the lever.')}</p>
+<p>${t('AnnexHoleBlockade conserva el estado de la rejilla y la luz. La siguiente indicación depende también de si Miguel ya lleva el farol.','AnnexHoleBlockade stores the grille and light states. The next prompt also depends on whether Miguel already has the lantern.')}</p>${photo('lever',pics[7][1])}</details>
+<details><summary>${t('Ver código del farol','View lantern code')} · C#</summary>
+<p>${t('Al colocar el farol, el juego retira el objeto de la mano, relaja el agarre y activa la luz del conducto. Mateo ya puede cruzar.','Placing the lantern removes the held object, releases the grip and activates the lantern at the duct. This clears the way for Mateo.')}</p>
+<small>AnnexHoleBlockade.cs</small><pre tabindex="0"><code>private void OnLit()
+{
+    lit = true;
+    if (carriedPivot != null) Destroy(carriedPivot.gameObject);
+    SetGrip(0f);
+    if (placedLantern != null) placedLantern.SetActive(true);
+    if (hole != null) hole.Blocked = false;
+    AnnexHint.Show(lanternHint, 4f);
+}</code></pre></details></article>
+</div></section>
+<section id="systems" class="wrap">
+${mark(4,t('Programación de juego','Gameplay programming'))}<h2>${t('Bajo la <i>superficie.</i>','Beneath the <i>surface.</i>')}</h2>
+<div class="split tech"><div id="techImage"></div><div>${tech.map(([key,title,copy,script],i)=>`<details name="tech" ${i?'':'open'}><summary><small>${num(i+1)}</small>${title}</summary><p>${copy}</p><code>${script}</code></details>`).join('')}</div></div>
+<div class="split puzzle" id="circuit"><article><div class="kicker">${icon('bolt')}${t('Demo interactiva','Interactive demo')}</div><h2>${t('Devuelve la <i>corriente.</i>','Restore <i>power.</i>')}</h2>
+<p>${t('Gira cada pieza con un toque para conectar la entrada de la izquierda con la salida de la derecha. Solo se ilumina el cable que recibe corriente.','Tap a tile to turn it. Connect the input on the left to the output on the right. Only wires receiving power light up.')}</p>
+<p>${t('Adaptación web del cuadro de generadores. Usa las mismas 20 piezas y giros iniciales de la escena. Cada conexión ocupa un bit. Un recorrido en anchura comprueba que las piezas vecinas se conecten en ambos sentidos.','A web adaptation of the generator panel using the scene’s 20 tiles and starting rotations. Each connection occupies one bit. A breadth-first search checks that adjacent wires connect in both directions.')}</p>
+<button class="link" id="hint">${t('Dar una pista','Show a hint')} ${back}</button><p id="hintText" role="status"></p>
+<details><summary>${t('Ver código del circuito','View circuit code')} · C#</summary>
+<p>${t('Cada giro rota cuatro bits. Para que la corriente llegue a la salida, la última pieza debe recibir energía y tener una conexión hacia el este.','Each turn rotates four bits. To reach the output, the last tile must receive power and have an east-facing connection.')}</p>
+<small>AnnexGeneratorPowerPuzzle.cs</small><pre tabindex="0"><code>private static int Turn(int mask, int quarterTurns)
+{
+    int k = quarterTurns &amp; 3;
+    return ((mask &lt;&lt; k) | (mask &gt;&gt; (4 - k))) &amp; 15;
+}</code></pre><pre tabindex="0"><code>private bool IsSinkPowered()
+{
+    int sink = sinkRow * columns + columns - 1;
+    return powered[sink] &amp;&amp; (MaskAt(sink) &amp; E) != 0;
+}</code></pre></details></article>
+<div class="panel"><div class="row"><small>ANX &nbsp; / &nbsp; 05</small><small id="power" role="status"></small></div><div id="board"></div>
+<div class="row"><small id="moves"></small><button class="link" id="reset">${icon('turn')}${t('Reiniciar','Reset')}</button></div></div></div>
+</section>
+<section id="lab"><div class="wrap split">
+<article>${mark(5,t('Pruebas en Unity','Unity playtests'))}<h2>${t('Diez recorridos.<br><i>29 reintentos.</i>','Ten runs.<br><i>29 retries.</i>')}</h2><p>${t('En diez partidas automatizadas en Play Mode, el agente completó los diez objetivos del Refugio, desde explorar la estación hasta descansar con Mateo. En dos recorridos necesitó siete reintentos. La compuerta sigue en revisión.','Across ten automated Play Mode runs, the agent reached all ten shelter objectives, from exploring the station to resting with Mateo. Two runs needed seven retries each. The gate is still under review.')}</p>
+<p>${t('Estas pruebas comprueban que se puede terminar el nivel. Para valorar el miedo o la dificultad hacen falta jugadores.','These tests check that the level can be completed. Judging fear or difficulty takes human players.')}</p></article>
+<div class="chart"><div class="row"><small>${t('Duración de la partida','Run time')}</small><small>16 / 12 / 2026</small></div><div id="bars"></div><output id="result"></output></div></div>
+</section>
+</main>
+<footer><div class="wrap"><div class="kicker">Juan Camilo Robles</div><h2>${t('¿Hablamos?','Let’s talk.')}</h2><div class="actions"><a class="btn" href="https://kmirp99.netlify.app/#contacto">${t('Contacto','Contact')} ${back}</a><a href="https://kmirp99.netlify.app/#unity-projects" class="btn ghost">${t('Volver al portfolio','Back to portfolio')}</a></div>
+<p>${t('Menú, capturas y vídeos de Unity con música y efectos del juego. Los textos de la interfaz del prototipo están en español.','Menu, stills and footage from Unity with in-game music and effects. The prototype’s in-game UI is in Spanish.')}</p></div></footer>`
+
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+const header=$('header')
+function progress(){
+ const y=scrollY,full=document.documentElement.scrollHeight-innerHeight
+ header.classList.toggle('solid',y>35)
+ $('.progress').style.transform='scaleX('+y/Math.max(1,full)+')'
+ const active=nav.filter(([id])=>$('#'+id).getBoundingClientRect().top<=innerHeight*.35).pop()
+ $$('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+active?.[0]))
+}
+addEventListener('scroll',progress,{passive:true});progress()
+function menu(on){header.classList.toggle('open',on);$('#menuButton').setAttribute('aria-expanded',on);$('#menuButton').innerHTML=icon(on?'close':'menu')}
+$('#menuButton').onclick=()=>menu(!header.classList.contains('open'))
+$('nav').onclick=()=>menu(false)
+$$('.lang a').forEach(a=>a.onclick=()=>{
+ try{localStorage.setItem('lang',a.lang)}catch{}
+ const current=nav.filter(([id])=>$('#'+id).getBoundingClientRect().top<=innerHeight*.4).pop()
+ a.hash=current?current[0]:'top'
+})
+const dialog=$('#media'),frame=$('.frame')
+let currentPic=0
+function shot(i,center=true){
+ currentPic=(i+pics.length)%pics.length
+ const [src,title,desc]=pics[currentPic]
+ $('#scene').src=base+src+'.webp';$('#scene').alt=title
+ $('#count').textContent=num(currentPic+1)+' / '+pics.length
+ $('#level').textContent=(currentPic<6?t('Nivel 01','Level 01'):t('Nivel 02','Level 02'))+'   /   Unity 6'
+ $('#place').textContent=title;$('#caption').textContent=desc
+ $$('.thumbs button').forEach((b,j)=>b.setAttribute('aria-pressed',j===currentPic))
+ const rail=$('.thumbs'),b=rail.children[currentPic]
+ if(center)rail.scrollTo({left:b.offsetLeft-(rail.clientWidth-b.clientWidth)/2,behavior:reduced?'instant':'smooth'})
+ if(dialog.open&&$('.frame img')){ $('.frame img').src=$('#scene').src;$('.frame img').alt=title;$('.frame span').textContent=$('#count').textContent+'  ·  '+title }
+}
+shot(0,false)
+$('#prev').onclick=()=>shot(currentPic-1);$('#next').onclick=()=>shot(currentPic+1)
+$$('.thumbs button').forEach((b,i)=>b.onclick=()=>shot(i))
+function show(content,label,canMove=false){
+ frame.innerHTML=content+'<div class="row"><span>'+label+'</span><div class="controls">'+(canMove?control('left',t('Anterior','Previous'),'arrow')+control('right',t('Siguiente','Next'),'arrow'):'')+control('dismiss',t('Cerrar','Close'),'close')+'</div></div>'
+ $('#dismiss').onclick=()=>dialog.close()
+ if(canMove){$('#left').onclick=$('#prev').onclick;$('#right').onclick=$('#next').onclick}
+ dialog.setAttribute('aria-label',label);dialog.showModal()
+}
+$('#enlarge').onclick=()=>show(`<img src="${$('#scene').src}" alt="${$('#scene').alt}">`,$('#count').textContent+'  ·  '+pics[currentPic][1],true)
+dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
+dialog.onclose=()=>{frame.innerHTML=''}
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape')menu(false)
+ if((dialog.open&&$('.frame img'))||(!dialog.open&&e.target.closest('#gallery'))){
+  if(e.key==='ArrowRight')shot(currentPic+1)
+  if(e.key==='ArrowLeft')shot(currentPic-1)
+ }
+})
+$$('[data-film]').forEach(b=>b.onclick=()=>{
+ const id=b.dataset.film,[name,poster]=films[id]
+ show(`<video controls playsinline poster="${id==='walk-reel'?'./trailer.jpg':base+poster+'.webp'}" src="${base+id}.mp4" aria-label="${name}"></video>`,name+" · "+films[id][2])
+ const video=$('dialog video')
+ if(id==='walk-reel')addChapters(video)
+ video.play().catch(()=>{})
+})
+function addChapters(video){
+ const chapters=[
+  [0,t('Parque','Park')],
+  [148,t('Pelota','Fetch')],
+  [394,t('Banco','Bench')],
+  [573,t('Caja','Crate')],
+  [669,t('Huida','Escape')],
+  [825,t('Anexo','Annex')]
+ ]
+ const strip=document.createElement('div')
+ strip.className='chapters'
+ strip.setAttribute('role','group')
+ strip.setAttribute('aria-label',t('Escenas del tráiler','Trailer scenes'))
+ const buttons=chapters.map(([start,title])=>{
+  const button=document.createElement('button')
+  button.innerHTML='<small>00:'+num(Math.floor(start/30))+'</small>'+title
+  button.onclick=()=>{
+   video.currentTime=start/30
+   video.play().catch(()=>{})
+  }
+  strip.append(button)
+  return button
+ })
+ const mark=()=>{
+  const current=chapters.findLastIndex(([start])=>start<=video.currentTime*30+.001)
+  buttons.forEach((b,i)=>{
+   if(i===current)b.setAttribute('aria-current','true')
+   else b.removeAttribute('aria-current')
+  })
+ }
+ video.addEventListener('timeupdate',mark)
+ video.addEventListener('seeking',mark)
+ video.after(strip)
+ mark()
+}
+function renderTech(i){
+ const [src,,, ,caption]=tech[i]
+ $('#techImage').innerHTML=photo(src,caption)+'<small>'+caption+'</small>'
+}
+renderTech(0)
+$$('.tech details').forEach((d,i)=>d.ontoggle=()=>{if(d.open)renderTech(i)})
+// AnnexGeneratorPowerPuzzle, serialized values in Nivel_2_Refugio.
+const masks=[6,10,14,12,5,10,12,7,6,12,3,3,10,9,3,10,9,11,5,9]
+const start=[1,0,2,3,1,1,2,1,3,1,2,3,1,2,2,0,1,3,1,2]
+let turns,moves,solved
+const board=$('#board')
+const rot=(mask,k)=>((mask<<(k%4))|(mask>>(4-k%4)))&15
+const paths=['M12 12V0','M12 12H24','M12 12V24','M12 12H0']
+const connections=m=>[1,2,4,8].flatMap((b,i)=>m&b?[t(['norte','este','sur','oeste'][i],['north','east','south','west'][i])]:[]).join(', ')
+masks.forEach((mask,i)=>{
+ let b=document.createElement('button')
+ b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths.filter((_,k)=>mask&(1<<k)).join('')+'"/><circle cx="12" cy="12" r="2"/></svg>'
+ b.onclick=()=>{if(!solved){turns[i]++;moves++;power()}}
+ board.append(b)
+})
+const tiles=[...board.children]
+function power(){
+ const m=masks.map((x,i)=>rot(x,turns[i]))
+ const lit=new Set(m[5]&8?[5]:[])
+ for(const i of lit){
+  for(const [delta,bit,opp] of [[-5,1,4],[1,2,8],[5,4,1],[-1,8,2]]){
+   const j=i+delta
+   if(Math.abs(j%5-i%5)>1)continue
+   if((m[i]&bit)&&(m[j]&opp))lit.add(j)
+  }
+ }
+ solved=lit.has(14)&&!!(m[14]&2)
+ tiles.forEach((b,i)=>{
+  b.className=lit.has(i)?'lit':''
+  b.firstChild.style.transform='rotate('+turns[i]*90+'deg)'
+  b.setAttribute('aria-label',t('Girar pieza ','Rotate tile ')+(i+1)+', '+connections(m[i])+(lit.has(i)?t(', con corriente',', powered'):''))
+  b.setAttribute('aria-disabled',solved)
+ })
+ $('#moves').textContent=moves+t(' giros',' turns')
+ $('.panel').classList.toggle('solved',solved)
+ $('#power').textContent=solved?t('Corriente restaurada','Power restored'):t('Sin corriente','Offline')
+ $('#hintText').textContent=solved?t('La puerta ya tiene corriente.','The door now has power.'):''
+}
+$('#reset').onclick=()=>{turns=start.slice();moves=0;power()}
+$('#reset').click()
+$('#hint').onclick=()=>{
+ if(solved)return
+ const i=[5,6,11,12,13,8,9,14].find(j=>rot(masks[j],turns[j])!==masks[j])
+ if(i!=null){
+ tiles.forEach((b,j)=>b.classList.toggle('hint',j===i))
+ $('#hintText').textContent=t('Conecta los dos lados de la pieza marcada. ','Connect both sides of the marked tile. ')+connections(masks[i]).replace(', ', ' ↔ ')+'.'
+ }
+}
+const data=[[232.9,1],[358.8,4],[223.2,1],[229.2,1],[230.6,1],[442.4,7],[438,7],[268.5,2],[329.4,3],[277.3,2]]
+data.forEach(([s,r],i)=>{
+ const b=document.createElement('button')
+ b.innerHTML=`<i style="height:${s/4.5}%"></i>${num(i+1)}`
+ const msg=t('Partida ','Run ')+num(i+1)+'  /  '+Math.floor(s/60)+':'+num(Math.floor(s%60))+'  /  '+r+(r===1?t(' reintento',' retry'):t(' reintentos',' retries'))
+ b.setAttribute('aria-label',msg)
+ b.onmouseenter=b.onfocus=b.onclick=()=>{$$('#bars button').forEach(n=>n.classList.toggle('selected',n===b));$('#result').textContent=msg}
+ $('#bars').append(b)
+})
+$('#bars').children[5].click()
+const lazy=new IntersectionObserver(entries=>{
+ if(!entries.some(e=>e.isIntersecting))return
+ lazy.disconnect()
+ import('./viewer.js').then(m=>m.mount($('#viewer'),t,reduced)).catch(()=>{
+ $('#modelHint').textContent=t('Vista de Unity · 3D no disponible en este dispositivo.','Unity still · 3D unavailable on this device.')
+ })
+},{rootMargin:'600px'})
+lazy.observe($('#viewer'))
+if(location.hash&&document.getElementById(location.hash.slice(1)))requestAnimationFrame(()=>document.getElementById(location.hash.slice(1)).scrollIntoView({behavior:'instant'}))
+
+// Menu footage, sprites and audio from the MainMenu scene.
+const forest=$('#forest'),motion=$('#motion'),sound=$('#sound')
+const options=$$('.options > *')
+let chosen=0,animated=!reduced,enabled=false,visible=false
+function audio(name,volume){
+ const a=new Audio()
+ a.preload='none';a.volume=volume;a.src=base+name+'.mp3'
+ return a
+}
+const music=audio('forest',.38),over=audio('PauseMenu_Navigate',.27),select=audio('PauseMenu_Confirm',.35),close=audio('Menu_Back',.32)
+music.loop=true
+function fx(a){
+ if(enabled){a.currentTime=0;a.play().catch(()=>{})}
+}
+function playMenu(){
+ const ready=visible&&!dialog.open&&!document.hidden
+ if(ready&&enabled)music.play().catch(()=>{});else music.pause()
+ if(ready&&animated){
+  if(!forest.hasAttribute('src'))forest.src=base+'forest.mp4'
+  forest.muted=true;forest.play().catch(()=>{})
+ }else forest.pause()
+ motion.textContent=animated?t('Ⅱ  Pausar','Ⅱ  Pause'):t('▷  Animar','▷  Animate')
+ sound.setAttribute('aria-pressed',String(enabled))
+}
+function choose(n){
+ const i=(n+options.length)%options.length
+ if(chosen!==i)fx(over)
+ chosen=i
+ options.forEach((b,j)=>b.classList.toggle('chosen',i===j))
+}
+choose(0)
+options.forEach((item,i)=>{
+ item.onpointerenter=item.onfocus=()=>choose(i)
+ item.addEventListener('click',()=>fx(select))
+})
+document.addEventListener('keydown',e=>{
+ if(!visible||dialog.open||header.classList.contains('open')||e.ctrlKey||e.altKey||e.metaKey||!['ArrowDown','ArrowUp','Enter'].includes(e.key))return
+ if(!options.includes(e.target)&&document.activeElement!==document.body)return
+ if(e.key==='Enter'){if(document.activeElement===document.body){e.preventDefault();options[chosen].click()}return}
+ e.preventDefault();choose(chosen+(e.key==='ArrowDown'?1:-1));options[chosen].focus({preventScroll:true})
+})
+sound.onclick=()=>{enabled=!enabled;if(!enabled)[over,select,close].forEach(a=>a.pause());playMenu();fx(select)}
+motion.onclick=()=>{animated=!animated;playMenu()}
+document.addEventListener('visibilitychange',playMenu)
+new MutationObserver(playMenu).observe(dialog,{attributes:true,attributeFilter:['open']})
+dialog.addEventListener('close',()=>fx(close))
+new IntersectionObserver(([e])=>{visible=e.intersectionRatio>.38;playMenu()},{threshold:[0,.38,.4,1]}).observe($('.hero'))
+playMenu()
+
