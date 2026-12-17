@@ -69,21 +69,57 @@ dd{margin-top:8px;font-size:15px}
 .thumbs button{min-width:clamp(110px,10vw,180px);opacity:.62;border:2px solid transparent}
 .thumbs button[aria-pressed=true],.thumbs button:hover{opacity:1;border-color:var(--gold)}
 .thumbs small{position:absolute;left:4px;bottom:4px;padding:2px 6px;background:#050805ce}
-#model,#lab{border-block:1px solid var(--line);background:#101a19}
-#model{background:radial-gradient(ellipse at 29% 42%,#493423,#151b19 38%,#0e1616 74%)}
-#viewer{position:relative;height:clamp(490px,44vw,700px);background:radial-gradient(ellipse at 50% 45%,#da84272b,transparent 54%);border:1px solid var(--line)}
-#viewer canvas{width:100%;height:100%;position:absolute;inset:0;cursor:grab}
+#lab{border-block:1px solid var(--line);background:#101a19}
+#model{border-block:1px solid var(--line);background:radial-gradient(ellipse at 29% 42%,#44311e55,transparent 58%),#0c1414}
+.cast{display:grid;grid-template-columns:1.43fr 1fr;grid-template-areas:"scene head" "scene body";column-gap:clamp(34px,5vw,84px);padding-block:clamp(56px,6vw,104px);align-items:start}
+.castIntro{grid-area:head;align-self:end}
+.castIntro h2{font-size:clamp(48px,4.7vw,78px);margin-bottom:28px;max-width:11em}
+.castBody{grid-area:body;align-self:start}
+.castStage{grid-area:scene;align-self:center;position:relative;isolation:isolate;border:1px solid #e8c18b38;overflow:hidden;background:radial-gradient(ellipse at 55% 62%,#7d5531 0%,#51402c 26%,#222c27 55%,#0d1819 88%)}
+.castStage:before{content:'';position:absolute;inset:0;background:linear-gradient(120deg,transparent 28%,#ffd38310 33%,transparent 35%,#fff5b310 42%,transparent 53%),linear-gradient(0deg,#070e10c2,transparent 31%,transparent 72%,#0a16184f);pointer-events:none}
+#viewer{height:clamp(560px,46vw,717px);width:100%;position:relative}
+#viewer canvas{display:block;width:100%;height:100%;position:absolute;inset:0;cursor:grab}
 #viewer canvas:active{cursor:grabbing}
-#fallback,#fallback img{height:100%}
-.stamp,.modelTools{position:absolute;z-index:1}
-.stamp{left:20px;top:17px;color:var(--gold);pointer-events:none}
-.modelTools{bottom:18px;left:0;right:0;justify-content:center;gap:8px}
-.modelTools button{border:1px solid #f1e4c745;border-radius:24px;padding:0 17px;height:44px;background:#080e0ee0;font-size:13px;font-weight:700}
-.modelTools button svg{margin-right:6px}
-.modelTools .round{padding:0}
-.modelTools .round svg{margin:0}
-.modelTools button[aria-pressed=true]{color:var(--gold);border-color:currentColor}
-#modelHint{display:block;color:var(--gold);margin-block:30px}
+#fallback,#fallback img{height:100%;object-position:center}
+.castStage button,.gaits button{height:42px;padding-inline:16px;font-weight:650;font-size:14px}
+.castTabs,.modelTools{position:absolute;z-index:1;left:50%;transform:translateX(-50%);align-items:center;justify-content:center;white-space:nowrap}
+.castTabs:not([hidden]),.gaits{display:flex}
+.castTabs{top:22px;border-radius:32px;padding:3px;background:#071212c9;border:1px solid #d5d3b63b}
+.castTabs button{border-radius:24px}
+.castTabs button[aria-pressed=true]{color:#150e02;background:var(--gold)}
+.modelTools{bottom:19px;gap:8px}
+.modelTools button{border-radius:26px;border:1px solid #efecdb55;background:#071010cf;display:flex;align-items:center;gap:8px}
+.modelTools .round{padding:0;width:42px}
+.modelTools button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.castDemo{margin-bottom:28px}
+.gaits{gap:4px;padding-block:4px;border-block:1px solid var(--line);margin-bottom:16px;justify-content:space-between}
+.gaits button{padding-inline:clamp(6px,1vw,17px)}
+.gaits button[aria-pressed=true]{color:var(--gold);box-shadow:inset 0 -2px}
+#freeze{min-width:40px;font-size:17px}
+#call{width:100%;min-height:49px}
+#call:disabled{opacity:.8}
+.castFilm{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--gold);margin-block:20px;font-weight:700;text-align:left}
+.castFilm:hover{color:white}
+#modelHint{letter-spacing:.065em;display:block;font-size:11px;color:var(--muted)}
+@media(max-width:940px){
+.cast{grid-template-columns:1fr;grid-template-areas:"head" "scene" "body";max-width:680px}
+.castIntro h2{font-size:clamp(36px,8.2vw,66px);margin-bottom:19px}
+.castIntro .eyebrow{margin-bottom:12px}
+#viewer{height:clamp(365px,min(113vw,59svh),590px)}
+.castDemo{margin:12px 0 22px}
+.castStage button{font-size:13px;height:36px;padding-inline:13px}
+.modelTools{bottom:10px}
+.modelTools .round{width:36px}
+.castTabs{top:10px}
+.gaits button{font-size:13px}
+}
+@media(min-width:941px) and (max-width:1100px){.cast{grid-template-columns:1.2fr 1fr}}
+
+#castSound[aria-pressed=true] .off,#castSound[aria-pressed=false] .on{display:none}
+#viewer canvas:focus-visible{outline-offset:-3px}
+#call span{white-space:nowrap}
+.castStage .round{justify-content:center}
+
 details{border-block:1px solid var(--line)}
 details+details{border-top:none}
 summary{font-size:18px;font-weight:700;line-height:1.45;list-style:none;padding-block:23px;gap:14px}
@@ -151,10 +187,6 @@ dl{grid-template-columns:repeat(2,1fr)}
 .landscape article{min-height:189px}
 .landscape h3{margin-top:4px}
 .landscape p{margin-top:10px}
-#viewer{height:460px;grid-row:2}
-#model .wrap{position:relative}
-#model{background:radial-gradient(ellipse at 50% 77%,#453222,#101a19 50%)}
-#modelHint{font-size:11px}
 .tech{margin-top:32px}
 .films{grid-template-columns:1fr}
 #techImage{position:relative}
@@ -181,10 +213,8 @@ dialog{max-width:99vw}
 @media(max-width:360px){.heroInner .btn{font-size:12px;padding:0 7px}.brand>svg{display:none}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 
-#viewer.dark{background:radial-gradient(ellipse,#163135,#0b1314)}
 #gallery{scroll-margin-top:24px}
 @media(min-width:801px) and (max-width:970px){.heroInner .btn small{display:none}.heroInner .btn{font-size:13px}}
-@media(max-width:800px){#viewer{height:min(460px,68svh);min-height:340px}.modelTools{bottom:8px}.modelTools button{height:39px}}
 @media(max-width:380px){.hero{background-position:78% top}.heroFoot{font-size:8px}}
 @media(min-width:801px) and (max-width:1030px) and (min-height:850px){.hero{background-position:61% center}}
 .split article,.split>div{min-width:0}

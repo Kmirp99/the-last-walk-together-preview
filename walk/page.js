@@ -10,7 +10,7 @@ if(en)$('meta[name=description]').content="A boy and his dog in a Unity 6 surviv
 const icon=n=>`<svg aria-hidden="true"><use href="#${n}"/></svg>`
 const num=n=>String(n).padStart(2,'0')
 if(['en','es'].includes(url.searchParams.get('lang')))try{localStorage.setItem('lang',document.documentElement.lang)}catch{}
-const nav=[['project',t('Proyecto','Project')],['gallery',t('Escenarios','Locations')],['model',t('Farol 3D','3D lantern')],['systems',t('Sistemas','Systems')],['lab',t('Pruebas','Testing')]]
+const nav=[['project',t('Proyecto','Project')],['gallery',t('Escenarios','Locations')],['model',t('Personajes','Characters')],['systems',t('Sistemas','Systems')],['lab',t('Pruebas','Testing')]]
 const pics=[
 ['touch',t('El paseo','The walk'),t('En esta toma me acerco a Mateo. Bajo la cámara a su altura para que el jugador vea cómo Miguel se arrodilla y el perro levanta la cabeza.','In this shot, I approach Mateo. I lower the camera to his height to show Miguel kneeling and the dog lifting his head.')],
 ['park',t('El parque','The park'),t('La fuente sirve de referencia cuando Miguel se aleja a buscar la pelota. El jugador aprende a seguir el rastro de Mateo en un lugar donde puede equivocarse sin peligro.','The fountain gives players a landmark while looking for the ball. They learn to follow Mateo’s scent trail somewhere it is safe to make mistakes.')],
@@ -61,7 +61,7 @@ ${control('menuButton',t('Menú','Menu'),'menu')}</div><div class="progress"></d
 <button data-film="walk-reel">${t('Ver tráiler','Watch trailer')}</button>
 <a href="#project">${t('El proyecto','The project')}</a>
 <a href="#gallery">${t('Escenarios','Locations')}</a>
-<a href="#model">${t('Explorar en 3D','Explore in 3D')}</a>
+<a href="#model">${t('Personajes 3D','3D characters')}</a>
 <a href="#circuit">${t('Jugar al puzle','Play the puzzle')}</a>
 </div></div>
 <div class="heroFoot"><span><kbd>↑</kbd> <kbd>↓</kbd> ${t('Navegar','Navigate')} &nbsp;&nbsp; <kbd>Enter</kbd> ${t('Seleccionar','Select')}</span>
@@ -81,28 +81,44 @@ ${mark(2,t('Diseño de niveles','Level design'))}<div class="row"><h2>${t('Del p
 <article aria-live="polite"><small id="level"></small><h3 id="place"></h3><p id="caption"></p></article></div>
 <div class="thumbs">${pics.map(([key,title],i)=>`<button data-index="${i}" aria-label="${title}">${photo(key,'')}<small>${num(i+1)}</small></button>`).join('')}</div>
 </section>
-<section id="model"><div class="wrap split">
-<div id="viewer"><div id="fallback">${photo('hand',t('Farol en la mano de Miguel','Lantern in Miguel’s hand'))}</div>
-<small class="stamp">GLB &nbsp; / &nbsp; Three.js</small><div class="modelTools" hidden>
-<button id="light">${icon('lamp')}${t('Luz','Light')}</button><button id="wire">${icon('cube')}${t('Malla','Wireframe')}</button>${control('resetCam',t('Centrar modelo','Reset view'),'turn')}</div></div>
-<article>${mark(3,t('Objeto interactivo','Interactive prop'))}<h2>${t('El <i>farol.</i>','The <i>lantern.</i>')}</h2>
-<p class="lead">${t('Mateo cabe por el conducto, pero le da miedo entrar. ¿Cómo le pedirías que cruce?','Mateo fits through the duct, but he’s afraid to go in. How would you get him across?')}</p>
-<p>${t('El farol del refugio tiene dos piezas, metal y cristal. Para este visor adapté el modelo de Unity a glTF con sus texturas de color y normales. La luz se recrea en Three.js.','The shelter lantern has two parts, metal and glass. I adapted the Unity model to glTF with its colour and normal maps for this viewer. The light is recreated in Three.js.')}</p>
-<small id="modelHint" role="status">${t('Preparando modelo 3D…','Preparing 3D model…')}</small>
-<details><summary>${t('Cómo se resuelve en el juego','How it works in the game')}</summary><p>${t('Aparta las cajas y retira la rejilla. Busca el farol y déjalo en la entrada. Cuando hay luz, Mateo se asoma y puedes enviarlo a la palanca.','Move the crates and remove the grille. Find the lantern and leave it at the entrance. Once there is light, Mateo peeks in and you can send him to the lever.')}</p>
-<p>${t('AnnexHoleBlockade conserva el estado de la rejilla y la luz. La siguiente indicación depende también de si Miguel ya lleva el farol.','AnnexHoleBlockade stores the grille and light states. The next prompt also depends on whether Miguel already has the lantern.')}</p>${photo('lever',pics[7][1])}</details>
-<details><summary>${t('Ver código del farol','View lantern code')} · C#</summary>
-<p>${t('Al colocar el farol, el juego retira el objeto de la mano, relaja el agarre y activa la luz del conducto. Mateo ya puede cruzar.','Placing the lantern removes the held object, releases the grip and activates the lantern at the duct. This clears the way for Mateo.')}</p>
-<small>AnnexHoleBlockade.cs</small><pre tabindex="0"><code>private void OnLit()
-{
-    lit = true;
-    if (carriedPivot != null) Destroy(carriedPivot.gameObject);
-    SetGrip(0f);
-    if (placedLantern != null) placedLantern.SetActive(true);
-    if (hole != null) hole.Blocked = false;
-    AnnexHint.Show(lanternHint, 4f);
-}</code></pre></details></article>
+<section id="model"><div class="wrap cast">
+ <div class="castIntro">${mark(3,t('Personajes en 3D','3D characters'))}
+  <h2>Miguel <i>${t('y','&')} Mateo.</i></h2>
+ </div>
+ <div class="castStage">
+  <div class="castTabs" role="group" aria-label="${t('Personajes','Characters')}" hidden>
+   <button data-actor="both" aria-pressed="true">${t('Juntos','Together')}</button>
+   <button data-actor="miguel" aria-pressed="false">Miguel</button>
+   <button data-actor="mateo" aria-pressed="false">Mateo</button>
+  </div>
+  <div id="viewer">
+   <div id="fallback">${photo('duo',t('Miguel y Mateo en Unity','Miguel and Mateo in Unity'))}</div>
+  </div>
+  <div class="modelTools" hidden>
+   <button id="wire" aria-pressed="false">${icon('cube')}${t('Esqueleto','Skeleton')}</button>
+   <button id="castSound" class="round" aria-pressed="false" aria-label="${t('Sonido de personajes','Character sounds')}" title="${t('Sonido de personajes','Character sounds')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="off" d="M16 9l6 6m0-6-6 6"/><path class="on" d="M15 8q4 4 0 8M18 5q7 7 0 14"/></svg></button>
+   ${control('resetCam',t('Centrar cámara','Reset camera'),'turn')}
+  </div>
+ </div>
+ <div class="castBody">
+  <div class="castDemo" hidden>
+   <div role="group" class="gaits" aria-label="${t('Animación','Animation')}">
+    <button data-gait="idle" aria-pressed="false">${t('Reposo','Idle')}</button>
+    <button data-gait="walk" aria-pressed="true">${t('Caminar','Walk')}</button>
+    <button data-gait="run" aria-pressed="false">${t('Correr','Run')}</button>
+    <button id="freeze" aria-label="${t('Pausar','Pause')}">Ⅱ</button>
+   </div>
+   <button id="call" class="btn">${icon('paw')}<span>${t('Llamar a Mateo','Call Mateo')}</span></button>
+  </div>
+  <div class="castInfo" aria-live="polite">
+   <p class="lead" id="actorLead"></p>
+   <p id="actorText"></p>
+   <button class="castFilm" data-film="walk-reel" data-start="148">${icon('play')}<span></span></button>
+  </div>
+  <small id="modelHint" role="status">${t('Preparando personajes…','Loading characters…')}</small>
+ </div>
 </div></section>
+
 <section id="systems" class="wrap">
 ${mark(4,t('Programación de juego','Gameplay programming'))}<h2>${t('Bajo la <i>superficie.</i>','Beneath the <i>surface.</i>')}</h2>
 <div class="split tech"><div id="techImage"></div><div>${tech.map(([key,title,copy,script],i)=>`<details name="tech" ${i?'':'open'}><summary><small>${num(i+1)}</small>${title}</summary><p>${copy}</p><code>${script}</code></details>`).join('')}</div></div>
@@ -189,6 +205,7 @@ $$('[data-film]').forEach(b=>b.onclick=()=>{
  show(`<video controls playsinline poster="${id==='walk-reel'?'./trailer.jpg':base+poster+'.webp'}" src="${base+id}.mp4" aria-label="${name}"></video>`,name+" · "+films[id][2])
  const video=$('dialog video')
  if(id==='walk-reel')addChapters(video)
+ if(b.dataset.start) video.currentTime=Number(b.dataset.start)/30
  video.play().catch(()=>{})
 })
 function addChapters(video){
@@ -289,14 +306,34 @@ data.forEach(([s,r],i)=>{
  $('#bars').append(b)
 })
 $('#bars').children[5].click()
+const roles={
+ both:[t('Uno lanza la pelota. El otro decide cuándo recogerla.','One throws the ball. The other decides when to pick it up.'),
+ t('En Unity, Mateo sigue la pelota mientras rebota y espera a que pierda velocidad para atraparla. Al volver, busca a Miguel aunque el jugador se haya movido.','In Unity, Mateo tracks the bouncing ball and waits for it to slow down before picking it up. On the way back, he follows Miguel even if the player has moved.'),
+ t('Ver la jugada en el parque','Watch them play fetch'),148],
+ miguel:[t('La fuerza del lanzamiento se ve en el brazo de Miguel.','You can read the power of the throw in Miguel’s arm.'),
+ t('Al cargar el tiro, la mano retrocede con la pelota. Al soltarla, el objeto se separa de la mano y la física de Unity se encarga del vuelo y los rebotes.','As the player charges a throw, Miguel draws his hand back with the ball. Once he releases it, Unity physics takes over the flight and bounces.'),
+ t('Ver el lanzamiento','Watch the throw'),148],
+ mateo:[t('Mateo también encuentra caminos.','Mateo can find a way through.'),
+ t('En el anexo, la orden de rastrear hace que Mateo se adelante. El rastro señala una pista pendiente y deja de aparecer cuando el jugador la resuelve.','In the annex, the tracking command sends Mateo ahead. His trail points to an unresolved clue and disappears once the player solves it.'),
+ t('Ver a Mateo rastrear','Watch Mateo track a scent'),957]
+}
+function describeActor(key){
+ const [lead,body,link,frame]=roles[key]
+ $('#actorLead').textContent=lead
+ $('#actorText').textContent=body
+ $('.castFilm span').textContent=link
+ $('.castFilm').dataset.start=frame
+}
+describeActor('both')
 const lazy=new IntersectionObserver(entries=>{
  if(!entries.some(e=>e.isIntersecting))return
  lazy.disconnect()
- import('./viewer.js').then(m=>m.mount($('#viewer'),t,reduced)).catch(()=>{
- $('#modelHint').textContent=t('Vista de Unity · 3D no disponible en este dispositivo.','Unity still · 3D unavailable on this device.')
+ import('./viewer.js?v=cast1').then(m=>m.mount($('#viewer'),t,reduced,describeActor)).catch(()=>{
+  $('#modelHint').textContent=t('El visor necesita WebGL. Puedes ver a los personajes en el tráiler.','The viewer needs WebGL. Watch the characters in the trailer instead.')
  })
-},{rootMargin:'600px'})
+},{rootMargin:'650px'})
 lazy.observe($('#viewer'))
+
 if(location.hash&&document.getElementById(location.hash.slice(1)))requestAnimationFrame(()=>document.getElementById(location.hash.slice(1)).scrollIntoView({behavior:'instant'}))
 
 // Menu footage, sprites and audio from the MainMenu scene.
