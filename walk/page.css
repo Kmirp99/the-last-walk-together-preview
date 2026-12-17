@@ -398,3 +398,36 @@ dialog:has(.chapters){max-height:98svh;width:max(630px,min(131.55svh,1500px))}
 @media(min-width:1051px) and (max-width:1160px){nav{gap:1.05vw;font-size:12px}}
 
 .study.detection{padding-block:0}
+
+.surfaceFrame{grid-area:scene;align-self:center;min-width:0}
+.surface{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 0;border-bottom:1px solid var(--line)}
+.surface button,.folioLinks a:not(.btn),#beats button{font-size:14px;font-weight:650}
+.surface button[aria-pressed=true],.surface button:hover,.folioLinks a:not(.btn):hover,#beats button[aria-current=true],#beats button:hover{color:var(--gold)}
+.surface small{font-size:11px;margin-left:auto}
+.folioLinks{display:flex;align-items:center;flex-wrap:wrap;gap:20px 28px;border-top:1px solid var(--line);margin-top:32px;padding-top:26px}
+.milestones,#pipeline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;margin-top:48px}
+.milestones img,.trackStill img,#analysisFilm,.passView img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.milestones img{margin-bottom:20px}.milestones h3{font-size:clamp(23px,2.1vw,36px);margin:10px 0}
+#lighting,#architecture,#mechanics{border-top:1px solid var(--line)}
+.passView,.trackStill{position:relative;background:#070e0d}
+.passView button{position:absolute;bottom:5%;left:3%;border:1px solid #ffcf91a8;background:#071110df;color:var(--gold);border-radius:40px;padding:10px 18px;font-size:14px}
+#passCopy,#flowText{margin:18px 0;max-width:76ch}
+.listen{display:grid;grid-template-columns:1fr 1fr;gap:6%;align-items:center;margin-top:34px}
+.listen h3{margin:28px 0 8px}
+.listen audio{width:100%;margin-top:24px;color-scheme:dark}
+.trackStill canvas{position:absolute;inset:auto 0 0;width:100%;background:linear-gradient(transparent,#070f0e);padding:4%}
+#beats{display:grid;margin-top:20px}
+#beats button{text-align:left;padding-block:12px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+#pipeline{grid-template-columns:repeat(4,minmax(0,1fr));list-style:none;padding:0;gap:30px;margin:32px 0}
+#pipeline li{position:relative;text-align:center;padding:24px 6px;background:linear-gradient(120deg,#ffbd6815,transparent);border-block:1px solid #ffc37955;animation:signal 1.1s ease-out;overflow-wrap:anywhere}
+#pipeline li:not(:last-child):after{position:absolute;content:'→';left:calc(100% + 6px);color:var(--gold)}
+@keyframes signal{from{background-color:#ffbf68;color:#111;transform:translateY(4px)}to{background-color:transparent}}
+#flowCode{color:var(--gold);overflow-wrap:anywhere;font-size:14px}
+.folioLinks{grid-column:1/-1}
+#media:has(#feature){inset:0;width:100%;height:100%;max-height:none;max-width:none;border:0;background:#000;margin:0}
+.frame:has(#feature){position:relative;width:100%;height:100%;display:flex;flex-direction:column;background:#000}
+#feature{width:100%;height:0;flex:1;min-height:0;max-height:none;object-fit:contain}
+.frame:has(#feature) .row{padding:6px 3%;background:#070e0d}
+#cue{position:absolute;top:5%;left:3%;background:#081411b8;color:#ffe1b7;border-radius:22px;padding:8px 18px;font-size:15px;pointer-events:none}
+@media(max-width:900px){.listen{grid-template-columns:1fr;gap:24px}.milestones{grid-template-columns:1fr;gap:36px}.surface small{width:100%;margin:0}.surface{gap:9px 14px}#pipeline{grid-template-columns:1fr;gap:23px}#pipeline li{padding:10px}#pipeline li:not(:last-child):after{content:'↓';top:100%;left:49%}.folioLinks{gap:16px}.folioLinks .btn{width:100%}#cue{font-size:12px;padding:7px 10px}}
+@media(prefers-reduced-motion:reduce){#pipeline li{animation:none}}
