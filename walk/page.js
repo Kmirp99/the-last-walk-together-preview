@@ -45,7 +45,55 @@ const control=(id,label,svg)=>`<button class="round" id="${id}" aria-label="${la
 const back=icon('arrow')
 const route=(l)=>{let u=new URL(location.href);u.searchParams.set('lang',l);return u.pathname+u.search}
 const tabs=(key,items)=>'<div class="switches">'+items.map((item,i)=>`<button data-${key}="${i}">${item}</button>`).join('')+'</div>'
-const links=`<div class="folioLinks"><a class="btn" download href="${base}folio-${en?'en':'es'}.pdf">${t('Ficha profesional','Project sheet')} · PDF ↓</a>${[['process',t('Proceso','Process')],['lighting',t('Iluminación','Lighting')],['audioLab',t('Sonido','Sound')],['mechanics',t('Mecánicas','Mechanics')],['architecture',t('Diagramas','Diagrams')],['performance',t('Rendimiento','Performance')]].map(([id,label])=>`<a href="#${id}">${label}</a>`).join('')}</div>`
+const creditsLinks=`<div class="reach"><a href="mailto:juancamilorobles99@gmail.com">${t('Correo','Email')} ↗</a><a href="https://www.linkedin.com/in/kmirp99" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="https://kmirp99.netlify.app/data/docs/CV_Juan_Camilo_Robles.pdf" target="_blank" rel="noopener noreferrer">CV · ES ↗</a></div>`
+const chapters60=[
+ [0,'Blender',t('Darles movimiento','Bringing them to life'),t('Preparé los personajes para Unity e integré sus ciclos de marcha. En Blender se ve cómo la malla de cada uno sigue a su esqueleto.','I prepared the characters for Unity and integrated their walk cycles. These Blender passes show how each mesh follows its skeleton.'),'model',t('Inspeccionar personajes','Inspect characters')],
+ [12.5,'C# · Animator',t('La pelota cambia de dueño','Passing the ball'),t('La pelota sigue la mano hasta que Miguel la suelta. La física resuelve los rebotes y Mateo espera a poder recogerla.','The ball follows Miguel’s hand until release. Physics takes over the bounce, and Mateo waits until he can pick it up.'),'model',t('Ver el lanzamiento','See the throw')],
+ [20,'Unity · URP',t('De día a noche','Day into night'),t('Monté e iluminé el parque. Al acercarse a casa baja la luz del sol y se encienden las farolas. El atardecer avanza aunque el jugador vuelva sobre sus pasos.','I assembled and lit the park. The sun dims and streetlamps come on as Miguel approaches home. Backtracking never turns the clock back.'),'hours',t('Comparar la luz','Compare lighting')],
+ [30,'Level design',t('Cambiar el ritmo','Changing the pace'),t('En el barrio, la calle deja espacio para correr. En la estación, un pasillo estrecho obliga a mirar lo que hay tras cada giro.','In the neighbourhood, the street leaves room to run. At the station, tight corridors make players check each corner.'),'gallery',t('Recorrer escenarios','Explore locations')],
+ [37,'C# · Gameplay',t('Recordar una pista','Recalling a clue'),t('Diseñé el olfato para recuperar el hilo de la exploración. Mateo señala pistas descubiertas y pendientes. Al resolver el objetivo, el rastro desaparece.','I designed tracking to help players pick up where they left off. Mateo marks known, unresolved clues. Completing the objective clears the trail.'),'mechanics',t('Ver las mecánicas','Explore mechanics')],
+ [45,'IA · Audio',t('Oír antes de ver','Hear it first'),t('En el laberinto, la bestia calcula la distancia que debe recorrer hasta el ruido. Perder de vista a Miguel la lleva a buscar su última posición conocida.','In the maze, the beast checks the path length to a sound. When Miguel slips out of sight, it investigates his last known position.'),'enemies',t('Conocer a la bestia','Inspect the beast')],
+ [54.5,'Juan Camilo Robles',t('Miguel y Mateo','Miguel and Mateo'),t('Programación de gameplay, diseño de niveles y puesta en escena en Unity. El proyecto sigue en desarrollo para PC.','Gameplay programming, level design and staging in Unity. The game is in development for PC.'),'production',t('Ver responsabilidades','View responsibilities')]
+]
+if(en)chapters60[5][1]='AI · Audio'
+const makingSection=`<section class="study wrap" id="making">
+<div class="studyHead"><div><div class="kicker">Making of &nbsp; / &nbsp; 01:00</div><h2>${t('De la malla al <i>juego.</i>','From mesh to <i>game.</i>')}</h2></div>
+<button class="btn" data-short="profile">${t('Para empresas','Recruiter view')} · 60 s ${icon('play')}</button></div>
+<div class="cutLayout">
+<button class="filmCover" data-short="movie" aria-label="${t('Reproducir el making of','Play the making of')}">
+<video poster="${base}making.webp" playsinline muted loop preload="none" aria-hidden="true"></video><b>${icon('play')}</b>
+<span>Blender &nbsp; / &nbsp; Unity 6</span></button>
+<aside><p>${t('Miguel y Mateo comparten un paseo, pero sus pasos tienen ritmos distintos. Así pasan de dos mallas animadas en Blender a recorrer juntos el parque en Unity.','Miguel and Mateo walk together at different rhythms. Follow their journey from two animated meshes in Blender to the park in Unity.')}</p>
+<div class="editList">${chapters60.map(([time,tool,label],i)=>`<button data-seek="${i}"><small>00:${num(Math.floor(time))}</small>${label}<em>↗</em></button>`).join('')}</div>
+</aside></div>
+<div class="movieDownloads"><a class="link" href="${base}making-${en?'en':'es'}.mp4" download>${t('Descargar el making of','Download the making of')} · MP4 ↓</a></div>
+<details class="filmNotes"><summary>${t('Cómo se rodó','Behind the shots')}</summary><p>${t('Para este montaje volví a renderizar en Blender los modelos y los ciclos de marcha del juego con una cámara común. La peana y la guía de huesos son elementos del desglose. La cámara de la fuente recorre el parque real de Unity con los ajustes de luz de la escena. El resto son tomas del juego.','I rendered the game models and walk cycles in Blender with a matching camera for every pass. The plinth and bone guides are presentation aids. The fountain shot travels through the Unity park using the scene’s lighting settings. The remaining shots are game footage.')}</p><small>Before the First Frost · ${t('Música y efectos del juego','Game music and effects')}</small></details>
+</section>`
+const hoursSection=`<section class="study wrap" id="hours"><div class="kicker">${t('Dirección de arte','Art direction')} &nbsp; / &nbsp; HouseNightSequence</div>
+<div class="studyHead"><h2>${t('Cae la <i>noche.</i>','As night <i>falls.</i>')}</h2>
+${tabs('spot',t(['Fuente','Sendero'],['Fountain','Path']))}</div>
+<div class="hourStage">${[0,1,2].map(i=>`<img loading="lazy" src="${base}hour0${i}.webp" alt="">`).join('')}<small id="hourName"></small></div>
+<div class="hourBottom">${tabs('hour',t(['Día','Atardecer','Noche'],['Day','Dusk','Night']))}<p id="hourCopy"></p></div></section>`
+const labSection=`<section class="study wrap" id="materials"><div class="kicker">3D &nbsp; / &nbsp; PBR + LOD</div>
+<h2>${t('Materiales y <i>detalle.</i>','Materials and <i>detail.</i>')}</h2>
+<div id="propStage"><p>${t('Preparando el visor…','Preparing viewer…')}</p></div></section>`
+const caseNotes=[
+ [t('¿Cómo evitar que Mateo resuelva el puzle?','How can Mateo help without spoiling a puzzle?'),t('Marcar todos los objetos desde el inicio revelaría la solución. Cada pista comprueba si Miguel ya la vio y si aún está pendiente. Solo entonces puede destacarla el olfato.','Marking every object from the outset would give away the solution. A clue checks whether Miguel has seen it and whether it is still pending. Only then can tracking highlight it.'),'mechanics'],
+ [t('¿Qué pasa si el jugador vuelve al parque?','What happens if the player turns back?'),t('Si la luz dependiera solo de la distancia a casa, retroceder haría que volviera el día. Guardo el mayor avance del atardecer durante el trayecto y suavizo la transición.','Tying light directly to distance from home would bring back daylight when players turn around. I keep the furthest dusk progression reached during the walk and smooth the transition.'),'hours'],
+ [t('¿Dónde merece la pena reducir geometría?','Where is less geometry enough?'),t('En dos mantas del dormitorio comparé la silueta a distancia y el coste en triángulos. La segunda versión de ambas suma 100.508 triángulos frente a 239.312. El visor permite comprobar una de ellas.','I compared silhouettes and triangle counts at a distance for two bedroom blankets. Their combined count fell from 239,312 to 100,508. Inspect one of them in the viewer.'),'materials']
+]
+const dossier=`<section class="study wrap" id="production"><div class="kicker">${t('Ficha de producción','Production notes')} &nbsp; / &nbsp; PC</div>
+<h2>${t('Mi <i>aportación.</i>','My <i>contribution.</i>')}</h2>
+<div class="record"><article><h3>Juan Camilo Robles</h3>
+<p>${t('Dirección, historia y guion. Diseñé los niveles y programé los sistemas de juego en C#. También monté los escenarios, trabajé la iluminación e integré las animaciones de personajes.','Direction, story and script. I designed the levels and programmed gameplay systems in C#. I also assembled environments, worked on lighting and integrated character animations.')}</p>
+${creditsLinks}
+<dl>${[[t('Estado','Status'),t('En desarrollo','In development')],[t('Iteración documentada','Documented iteration'),t('10–17 dic. 2026','10–17 Dec 2026')],[t('Herramientas','Tools'),'Unity 6 · URP · C# · Blender'],[t('Plataforma','Platform'),t('PC · Teclado y mando','PC · Keyboard and controller')]].map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+<a class="link" href="${base}folio-${en?'en':'es'}.pdf" download>${t('Ficha del proyecto','Project sheet')} · PDF ↓</a></article>
+<article><h3>${t('Decisiones de diseño','Design decisions')}</h3>${caseNotes.map(([k,v,id])=>`<details><summary>${k}</summary><p>${v}</p><a class="link" href="#${id}">${t('Ver el desglose','See breakdown')} ↗</a></details>`).join('')}
+<details><summary>${t('Recursos y adaptaciones','Assets and adaptations')}</summary><p>${t('El salón incluye modelos de Sketchfab y texturas de Poly Haven. Adapté UnityFurURP de hecomi para el pelo. El proyecto incorpora modelos de Tripo y código de Freeflow de Mix and Jam. Entre las fuentes de audio figuran ElevenLabs, Kenney, Mixkit y Nox_Sound.','The living room includes Sketchfab models and Poly Haven textures. I adapted hecomi’s UnityFurURP for hair. The project incorporates Tripo models and Freeflow code by Mix and Jam. Audio sources include ElevenLabs, Kenney, Mixkit and Nox_Sound.')}</p></details></article></div></section>`
+
+
+const links=`<div class="folioLinks"><a class="btn" download href="${base}folio-${en?'en':'es'}.pdf">${t('Ficha profesional','Project sheet')} · PDF ↓</a>${[['making','Making of'],['production',t('Mi aportación','My role')],['materials','PBR / LOD'],['hours',t('Día y noche','Day and night')],['process',t('Proceso','Process')],['lighting',t('Iluminación','Lighting')],['audioLab',t('Sonido','Sound')],['mechanics',t('Mecánicas','Mechanics')],['architecture',t('Diagramas','Diagrams')],['performance',t('Rendimiento','Performance')]].map(([id,label])=>`<a href="#${id}">${label}</a>`).join('')}</div>`
 const craft=`<section class="study wrap" id="lighting">
 <div class="kicker">Unity 6 · URP · ${t('Parque','Park')}</div>
 <div class="studyHead"><h2>${t('Capas de <i>luz.</i>','Layers of <i>light.</i>')}</h2>${tabs('pass',t(['Albedo','Luz','Niebla','Acabado'],['Albedo','Light','Fog','Final']))}</div>
@@ -56,7 +104,7 @@ const craft=`<section class="study wrap" id="lighting">
 <div class="listen"><div>${tabs('stem',t(['Música','Bombas','Pasos','Zombi','Palanca'],['Music','Pumps','Pawsteps','Zombie','Lever']))}<h3 id="stemName"></h3><p id="stemCopy"></p><audio controls preload="none"></audio></div><div class="trackStill">${photo('forest','')}<canvas width="720" height="90" aria-hidden="true"></canvas></div></div></section>`
 const anatomy=`<section id="mechanics" class="study wrap"><div class="kicker">Gameplay · Unity</div>
 <div class="studyHead"><h2>${t('Anatomía de una <i>acción.</i>','Anatomy of an <i>action.</i>')}</h2>${tabs('clip',t(['Olfato','Válvula','Empuje'],['Scent','Valve','Push']))}</div>
-<div class="compareGrid"><video id="analysisFilm" playsinline controls muted loop preload="none"></video><article><small id="clipNo"></small><h3 id="clipName"></h3><p id="clipText"></p><div id="beats"></div></article></div></section>`
+<div class="compareGrid"><video id="analysisFilm" playsinline controls muted loop preload="none"></video><article><small id="mechanicNo"></small><h3 id="clipName"></h3><p id="clipText"></p><div id="beats"></div></article></div></section>`
 const diagrams=`<section id="architecture" class="study wrap"><div class="kicker">${t('Arquitectura de juego','Gameplay architecture')}</div>
 <div class="studyHead"><h2>${t('De la señal a la <i>respuesta.</i>','From signal to <i>response.</i>')}</h2>${tabs('flow',[t('IA','AI'),'Animator','Cinemachine','C#',t('Circuito','Circuit')])}</div>
 <ol id="pipeline"></ol><p id="flowText"></p><code id="flowCode"></code></section>`
@@ -119,14 +167,15 @@ ${control('menuButton',t('Menú','Menu'),'menu')}</div><div class="progress"></d
 <img class="scrollwork" src="${base}Menu_Filigree.png" alt="">
 <div class="options">
 <button data-film="walk-reel">${t('Ver tráiler','Watch trailer')}</button>
-<a href="#project">${t('El proyecto','The project')}</a>
-<a href="#gallery">${t('Escenarios','Locations')}</a>
+<button data-short="movie">Making of</button>
+<button data-short="profile">${t('Para empresas','Recruiter view')}</button>
 <a href="#model">${t('Personajes 3D','3D characters')}</a>
 <button id="openTour">${t('Modo presentación','Presentation mode')}</button>
 </div></div>
 <div class="heroFoot"><span><kbd>↑</kbd> <kbd>↓</kbd> ${t('Navegar','Navigate')} &nbsp;&nbsp; <kbd>Enter</kbd> ${t('Seleccionar','Select')}</span>
 <div class="controls"><button id="sound" aria-pressed="false"><i>♪</i> ${t('Sonido','Sound')}</button><button id="motion"></button></div></div>
 </section>
+${makingSection}
 <section class="wrap intro" id="project">
 <div>${mark(1,t('El proyecto','The project'))}<h2>${t('El miedo a<br><i>separarse.</i>','The fear of<br><i>being apart.</i>')}</h2></div>
 <div><p class="lead">${t('Quería que el jugador echara de menos a Mateo en cuanto dejara de verlo. Por eso el perro que te trae la pelota en el parque es también quien puede abrirte una puerta en la oscuridad.','I wanted players to miss Mateo the moment he slipped out of sight. That’s why the dog who brings you a ball in the park is also the one who can open a door for you in the dark.')}</p>
@@ -142,6 +191,7 @@ ${mark(2,t('Diseño de niveles','Level design'))}<div class="row"><h2>${t('Del p
 <div class="thumbs">${pics.map(([key,title],i)=>`<button data-index="${i}" aria-label="${title}">${photo(key,'')}<small>${num(i+1)}</small></button>`).join('')}</div>
 </section>
 ${compare}
+${hoursSection}
 ${craft}
 <section id="maps" aria-labelledby="mapsTitle"><div class="wrap">
 ${mark(3,t('Diseño de niveles','Level design'))}
@@ -227,6 +277,7 @@ ${mark(3,t('Diseño de niveles','Level design'))}
  </div>
 </div>${detection}</section>
 
+${labSection}
 ${anatomy}
 <section id="systems" class="wrap">
 ${mark(6,t('Programación de juego','Gameplay programming'))}<h2>${t('Bajo la <i>superficie.</i>','Beneath the <i>surface.</i>')}</h2>
@@ -239,8 +290,9 @@ ${diagrams}
 <div class="chart"><div class="row"><small>${t('Duración de la partida','Run time')}</small><small>16 / 12 / 2026</small></div><div id="bars"></div><output id="result"></output></div></div>
 </section>
 ${performanceBlock}
+${dossier}
 </main>
-<footer><div class="wrap"><div class="kicker">Juan Camilo Robles</div><h2>${t('¿Hablamos?','Let’s talk.')}</h2><div class="actions"><a class="btn" href="https://kmirp99.netlify.app/#contacto">${t('Contacto','Contact')} ${back}</a><a href="https://kmirp99.netlify.app/#unity-projects" class="btn ghost">${t('Volver al portfolio','Back to portfolio')}</a></div>
+<footer><div class="wrap"><div class="kicker">Juan Camilo Robles</div><h2>${t('¿Hablamos?','Let’s talk.')}</h2>${creditsLinks}<div class="actions"><a class="btn" href="https://kmirp99.netlify.app/#contacto">${t('Contacto','Contact')} ${back}</a><a href="https://kmirp99.netlify.app/#unity-projects" class="btn ghost">${t('Volver al portfolio','Back to portfolio')}</a></div>
 <p>${t('Menú, capturas y vídeos de Unity con música y efectos del juego. Los textos de la interfaz del prototipo están en español.','Menu, stills and footage from Unity with in-game music and effects. The prototype’s in-game UI is in Spanish.')}</p></div></footer>`
 
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -258,7 +310,7 @@ $('#menuButton').onclick=()=>menu(!header.classList.contains('open'))
 $('nav').onclick=()=>menu(false)
 $$('.lang a').forEach(a=>a.onclick=()=>{
  try{localStorage.setItem('lang',a.lang)}catch{}
- const current=nav.filter(([id])=>$('#'+id).getBoundingClientRect().top<=innerHeight*.4).pop()
+ const current=$$('main section[id]').filter(section=>section.getBoundingClientRect().top<=innerHeight*.4).map(s=>[s.id]).pop()
  a.hash=current?current[0]:'top'
 })
 const dialog=$('#media'),frame=$('.frame')
@@ -439,7 +491,7 @@ describeActor('both')
 const lazy=new IntersectionObserver(entries=>{
  if(!entries.some(e=>e.isIntersecting))return
  lazy.disconnect()
- import('./viewer.js?v=cut3').then(m=>m.mount($('#viewer'),t,reduced,describeActor)).catch(()=>{
+ import('./viewer.js?v=studio60').then(m=>m.mount($('#viewer'),t,reduced,describeActor)).catch(()=>{
   $('#modelHint').textContent=t('El visor necesita WebGL. Puedes ver a los personajes en el tráiler.','The viewer needs WebGL. Watch the characters in the trailer instead.')
  })
 },{rootMargin:'650px'})
@@ -448,7 +500,7 @@ lazy.observe($('#viewer'))
 const foeObserver=new IntersectionObserver(entries=>{
  if(!entries.some(e=>e.isIntersecting))return
  foeObserver.disconnect()
- import('./viewer.js?v=cut3').then(m=>m.enemies($('#foeView'),t,reduced)).catch(()=>{
+ import('./viewer.js?v=studio60').then(m=>m.enemies($('#foeView'),t,reduced)).catch(()=>{
   $('#foeHint').textContent=t('No se pudo cargar el visor de enemigos. Comprueba WebGL y la conexión.','Cannot load the enemy viewer. Check WebGL and your connection.')
  })
 },{rootMargin:'430px'})
@@ -560,7 +612,7 @@ switchButtons('clip',i=>{
  const start=clip>=0;clip=i
  const [file,poster,title,copy,times,names]=cuts[i]
  film.pause();film.poster=base+file+'.webp';film.src=base+file+'.mp4';film.setAttribute('aria-label',title)
- $('#clipNo').textContent='0'+(i+1)+' / 03'
+ $('#mechanicNo').textContent='0'+(i+1)+' / 03'
  $('#clipName').textContent=title;$('#clipText').textContent=copy
  $('#beats').replaceChildren(...times.map((sec,j)=>{const b=document.createElement('button');b.textContent=sec.toFixed(2)+' s   ·   '+names[j];b.onclick=()=>{film.currentTime=sec;film.play().catch(()=>{})};return b}))
  beat();if(start)film.play().catch(()=>{})
@@ -596,3 +648,96 @@ function cue(){
  feature.play().catch(()=>{})
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden){deck.pause();$('#feature')?.pause();film.pause()}})
+
+const preview=$('.filmCover video')
+let previewVisible=false
+function runPreview(){
+ if(previewVisible&&!dialog.open&&animated&&!document.hidden&&!navigator.connection?.saveData){
+  if(!preview.hasAttribute('src'))preview.src=base+'breakdown.mp4'
+  preview.play().catch(()=>{})
+ }else preview.pause()
+}
+new IntersectionObserver(([e])=>{previewVisible=e.isIntersecting;runPreview()},{threshold:.2}).observe(preview)
+new MutationObserver(runPreview).observe(dialog,{attributes:true,attributeFilter:['open']})
+document.addEventListener('visibilitychange',runPreview)
+motion.addEventListener('click',()=>{runPreview();document.body.classList.toggle('still',!animated)})
+function startCut(profile=false,from=0){
+ deck.pause();film.pause();preview.pause();music.pause();forest.pause()
+ const name=profile?t('Para empresas','Recruiter view'):'Making of'
+ show(`<div class="cinemaBody ${profile?'brief':''}"><div class="screen60">
+ <video src="${base}making-${en?'en':'es'}.mp4" controls playsinline preload="auto" aria-label="${name}"></video>
+ </div>
+ <aside><div class="kicker">Camilo Robles · Unity 6</div><small></small><h3></h3><p></p><button class="link"></button>${creditsLinks}</aside></div>
+ <div class="editTimeline">${chapters60.map(([time,,label],i)=>`<button title="${label}" aria-label="${label}" data-step="${i}">${num(i+1)}</button>`).join('')}<button id="switchView"></button></div>`,'The Last Walk Together  ·  Making of')
+ const panel=$('.cinemaBody'),vid=$('.screen60 video'),buttons=$$('.editTimeline [data-step]'),swap=$('#switchView'),aside=$('.cinemaBody aside')
+ const put=()=>{swap.textContent=panel.classList.contains('brief')?t('Solo vídeo','Film only'):t('Para empresas','Recruiter view')}
+ put();swap.onclick=()=>{panel.classList.toggle('brief');put()}
+ buttons.forEach((b,i)=>b.onclick=()=>{vid.currentTime=chapters60[i][0];vid.play().catch(()=>{})})
+ let last=-1
+ function sync(){
+  const time=vid.currentTime,i=chapters60.findLastIndex(([sec])=>sec<=time)
+  const [stamp,tool,caption,copy,target,label]=chapters60[i]
+  if(i===last)return
+  last=i
+  buttons.forEach((b,k)=>b.setAttribute('aria-current',String(i===k)))
+  aside.querySelector('small').textContent=num(i+1)+' / 07   ·   '+tool
+  aside.querySelector('h3').textContent=caption
+  aside.querySelector('p').textContent=copy
+  const visit=aside.querySelector('button')
+  visit.textContent=label+' ↗'
+  visit.onclick=()=>{dialog.close();requestAnimationFrame(()=>{location.hash=target;document.getElementById(target)?.scrollIntoView()})}
+  if(!reduced)aside.animate([{opacity:.4,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:380})
+ }
+ vid.ontimeupdate=sync;vid.onseeked=sync
+ vid.onended=()=>{if(panel.classList.contains("brief"))sync()}
+ if(from)vid.currentTime=from
+ sync();vid.play().catch(()=>{})
+ frame.requestFullscreen?.().catch(()=>{})
+}
+$$('[data-short]').forEach(b=>b.onclick=()=>startCut(b.dataset.short==='profile'))
+$$('[data-seek]').forEach(b=>b.onclick=()=>startCut(false,chapters60[Number(b.dataset.seek)][0]))
+document.addEventListener('visibilitychange',()=>{if(document.hidden)$('.screen60 video')?.pause()})
+let viewHour=0,viewSpot=0
+function lightTick(){
+ const hr=t(['Día','Atardecer','Noche'],['Day','Dusk','Night'])[viewHour]
+ const spot=t(['Fuente','Sendero'],['Fountain','Path'])[viewSpot]
+ $$('.hourStage img').forEach((img,i)=>{
+  const path=base+'hour'+viewSpot+i+'.webp'
+  if(img.getAttribute('src')!==path)img.src=path
+  img.classList.toggle('showHour',i===viewHour)
+  img.alt=i===viewHour?spot+' · '+hr:''
+ })
+ $('#hourName').textContent=spot+'   /   '+hr
+ $('#hourCopy').textContent=t(['La sombra de cada árbol dibuja el camino hasta la fuente.','Las farolas empiezan a marcar el camino cuando baja el sol.','La luz cálida de las farolas recorta el sendero sobre la niebla azul.'],['Tree shadows trace the path to the fountain.','As the sun fades, streetlamps begin to mark the route.','Warm pools of lamplight mark the path through blue fog.'])[viewHour]
+}
+switchButtons('spot',i=>{viewSpot=i;lightTick()})
+switchButtons('hour',i=>{viewHour=i;lightTick()})
+const proofObserver=new IntersectionObserver(entries=>{
+ if(!entries.some(e=>e.isIntersecting))return
+ proofObserver.disconnect()
+ const node=$('#propStage')
+ async function loadProof(){
+  try{node.replaceChildren();await (await import('./viewer.js?v=studio60')).workshop(node,t,base)}
+  catch(e){console.error(e);const b=document.createElement('button');b.textContent=t('El visor necesita WebGL · Reintentar','WebGL required · Retry');b.onclick=loadProof;node.replaceChildren(b)}
+ }
+ loadProof()
+},{rootMargin:'320px'})
+proofObserver.observe($('#propStage'))
+if(!reduced){
+ const dust=document.createElement('div')
+ dust.className='air';dust.setAttribute('aria-hidden','true')
+ $('#forest').after(dust)
+ for(let i=1;i<=27;i++){
+  const m=document.createElement('i');const n=i*17%6+4
+  m.style.cssText='left:'+i*37%99+'%;top:'+i*23%91+'%;width:'+n+'px;height:'+n+'px;animation-duration:'+(9+i%9)+'s;animation-delay:-'+i*3%17+'s';dust.append(m)
+ }
+ const enter=new IntersectionObserver(entries=>entries.forEach(e=>{
+  if(!e.isIntersecting)return
+  enter.unobserve(e.target)
+  if(animated)e.target.animate([{opacity:.46,transform:'translateY(16px)'},{opacity:1,transform:'translateY(0)'}],{duration:650,easing:'cubic-bezier(.15,.7,.25,1)'})
+ }))
+ $$('main section:not(#maps) h2, .milestones article, .filmCover, .record article').forEach(el=>enter.observe(el))
+ const scrollDepth=()=>{if(scrollY<innerHeight*1.35)forest.style.transform=animated?'translateY('+Math.round(scrollY*.095)+'px) scale(1.015)':''}
+ addEventListener('scroll',scrollDepth,{passive:true})
+ motion.addEventListener('click',scrollDepth)
+}
