@@ -1,3 +1,4 @@
+import {atlasMarkup,mountAtlas} from './atlas.js?v=maps1'
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)]
 const base='./walk/'
 const url=new URL(location.href)
@@ -10,7 +11,7 @@ if(en)$('meta[name=description]').content="A boy and his dog in a Unity 6 surviv
 const icon=n=>`<svg aria-hidden="true"><use href="#${n}"/></svg>`
 const num=n=>String(n).padStart(2,'0')
 if(['en','es'].includes(url.searchParams.get('lang')))try{localStorage.setItem('lang',document.documentElement.lang)}catch{}
-const nav=[['project',t('Proyecto','Project')],['gallery',t('Escenarios','Locations')],['model',t('Personajes','Characters')],['enemies',t('Enemigos','Enemies')],['systems',t('Sistemas','Systems')],['lab',t('Pruebas','Testing')]]
+const nav=[['project',t('Proyecto','Project')],['gallery',t('Escenarios','Locations')],['maps',t('Mapas','Maps')],['model',t('Personajes','Characters')],['enemies',t('Enemigos','Enemies')],['systems',t('Sistemas','Systems')],['lab',t('Pruebas','Testing')]]
 const pics=[
 ['touch',t('El paseo','The walk'),t('En esta toma me acerco a Mateo. Bajo la cámara a su altura para que el jugador vea cómo Miguel se arrodilla y el perro levanta la cabeza.','In this shot, I approach Mateo. I lower the camera to his height to show Miguel kneeling and the dog lifting his head.')],
 ['park',t('El parque','The park'),t('La fuente sirve de referencia cuando Miguel se aleja a buscar la pelota. El jugador aprende a seguir el rastro de Mateo en un lugar donde puede equivocarse sin peligro.','The fountain gives players a landmark while looking for the ball. They learn to follow Mateo’s scent trail somewhere it is safe to make mistakes.')],
@@ -78,11 +79,12 @@ ${control('menuButton',t('Menú','Menu'),'menu')}</div><div class="progress"></d
 ${mark(2,t('Diseño de niveles','Level design'))}<div class="row"><h2>${t('Del parque <i>al refugio.</i>','From park <i>to shelter.</i>')}</h2>
 <div class="controls"><small id="count"></small>${control('prev',t('Anterior','Previous'),'arrow')}${control('next',t('Siguiente','Next'),'arrow')}</div></div>
 <div class="landscape"><button id="enlarge" aria-label="${t('Ampliar captura','Enlarge still')}"><img id="scene" alt="" loading="lazy"><i>${icon('expand')}</i></button>
-<article aria-live="polite"><small id="level"></small><h3 id="place"></h3><p id="caption"></p></article></div>
+<article aria-live="polite"><small id="level"></small><h3 id="place"></h3><p id="caption"></p><button class="link" id="onMap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13Z"/><circle cx="12" cy="9" r="3"/></svg>${t('Ver en el mapa','Show on map')}</button></article></div>
 <div class="thumbs">${pics.map(([key,title],i)=>`<button data-index="${i}" aria-label="${title}">${photo(key,'')}<small>${num(i+1)}</small></button>`).join('')}</div>
 </section>
+${atlasMarkup(t,icon,mark)}
 <section id="model"><div class="wrap cast">
- <div class="castIntro">${mark(3,t('Personajes en 3D','3D characters'))}
+ <div class="castIntro">${mark(4,t('Personajes en 3D','3D characters'))}
   <h2>Miguel <i>${t('y','&')} Mateo.</i></h2>
  </div>
  <div class="castStage">
@@ -125,7 +127,7 @@ ${mark(2,t('Diseño de niveles','Level design'))}<div class="row"><h2>${t('Del p
 </div></section>
 
 <section id="enemies"><div class="wrap cast">
- <div class="castIntro">${mark(4,t('Enemigos','Enemies'))}<h2 id="foeName">${t('El <i>zombi.</i>','The <i>zombie.</i>')}</h2></div>
+ <div class="castIntro">${mark(5,t('Enemigos','Enemies'))}<h2 id="foeName">${t('El <i>zombi.</i>','The <i>zombie.</i>')}</h2></div>
  <div class="castStage">
   <div class="castTabs" role="group" aria-label="${t('Elegir enemigo','Choose enemy')}" hidden>
     <button data-foe="infected" aria-pressed="true">${t('Zombi','Zombie')}</button>
@@ -155,7 +157,7 @@ ${mark(2,t('Diseño de niveles','Level design'))}<div class="row"><h2>${t('Del p
 </div></section>
 
 <section id="systems" class="wrap">
-${mark(5,t('Programación de juego','Gameplay programming'))}<h2>${t('Bajo la <i>superficie.</i>','Beneath the <i>surface.</i>')}</h2>
+${mark(6,t('Programación de juego','Gameplay programming'))}<h2>${t('Bajo la <i>superficie.</i>','Beneath the <i>surface.</i>')}</h2>
 <div class="split tech"><div id="techImage"></div><div>${tech.map(([key,title,copy,script],i)=>`<details name="tech" ${i?'':'open'}><summary><small>${num(i+1)}</small>${title}</summary><p>${copy}</p><code>${script}</code></details>`).join('')}</div></div>
 <div class="split puzzle" id="circuit"><article><div class="kicker">${icon('bolt')}${t('Demo interactiva','Interactive demo')}</div><h2>${t('Devuelve la <i>corriente.</i>','Restore <i>power.</i>')}</h2>
 <p>${t('Gira cada pieza con un toque para conectar la entrada de la izquierda con la salida de la derecha. Solo se ilumina el cable que recibe corriente.','Tap a tile to turn it. Connect the input on the left to the output on the right. Only wires receiving power light up.')}</p>
@@ -176,7 +178,7 @@ ${mark(5,t('Programación de juego','Gameplay programming'))}<h2>${t('Bajo la <i
 <div class="row"><small id="moves"></small><button class="link" id="reset">${icon('turn')}${t('Reiniciar','Reset')}</button></div></div></div>
 </section>
 <section id="lab"><div class="wrap split">
-<article>${mark(6,t('Pruebas en Unity','Unity playtests'))}<h2>${t('Diez recorridos.<br><i>29 reintentos.</i>','Ten runs.<br><i>29 retries.</i>')}</h2><p>${t('En diez partidas automatizadas en Play Mode, el agente completó los diez objetivos del Refugio, desde explorar la estación hasta descansar con Mateo. En dos recorridos necesitó siete reintentos. La compuerta sigue en revisión.','Across ten automated Play Mode runs, the agent reached all ten shelter objectives, from exploring the station to resting with Mateo. Two runs needed seven retries each. The gate is still under review.')}</p>
+<article>${mark(7,t('Pruebas en Unity','Unity playtests'))}<h2>${t('Diez recorridos.<br><i>29 reintentos.</i>','Ten runs.<br><i>29 retries.</i>')}</h2><p>${t('En diez partidas automatizadas en Play Mode, el agente completó los diez objetivos del Refugio, desde explorar la estación hasta descansar con Mateo. En dos recorridos necesitó siete reintentos. La compuerta sigue en revisión.','Across ten automated Play Mode runs, the agent reached all ten shelter objectives, from exploring the station to resting with Mateo. Two runs needed seven retries each. The gate is still under review.')}</p>
 <p>${t('Estas pruebas comprueban que se puede terminar el nivel. Para valorar el miedo o la dificultad hacen falta jugadores.','These tests check that the level can be completed. Judging fear or difficulty takes human players.')}</p></article>
 <div class="chart"><div class="row"><small>${t('Duración de la partida','Run time')}</small><small>16 / 12 / 2026</small></div><div id="bars"></div><output id="result"></output></div></div>
 </section>
@@ -210,11 +212,11 @@ function shot(i,center=true){
  $('#scene').src=base+src+'.webp';$('#scene').alt=title
  $('#count').textContent=num(currentPic+1)+' / '+pics.length
  $('#level').textContent=(currentPic<6?t('Nivel 01','Level 01'):t('Nivel 02','Level 02'))+'   /   Unity 6'
- $('#place').textContent=title;$('#caption').textContent=desc
+ $('#onMap').dataset.shot=currentPic;$('#place').textContent=title;$('#caption').textContent=desc
  $$('.thumbs button').forEach((b,j)=>b.setAttribute('aria-pressed',j===currentPic))
  const rail=$('.thumbs'),b=rail.children[currentPic]
  if(center)rail.scrollTo({left:b.offsetLeft-(rail.clientWidth-b.clientWidth)/2,behavior:reduced?'instant':'smooth'})
- if(dialog.open&&$('.frame img')){ $('.frame img').src=$('#scene').src;$('.frame img').alt=title;$('.frame span').textContent=$('#count').textContent+'  ·  '+title }
+ if(dialog.open&&$('.frame img:not(.atlasPhoto)')){ $('.frame img').src=$('#scene').src;$('.frame img').alt=title;$('.frame span').textContent=$('#count').textContent+'  ·  '+title }
 }
 shot(0,false)
 $('#prev').onclick=()=>shot(currentPic-1);$('#next').onclick=()=>shot(currentPic+1)
@@ -230,7 +232,7 @@ dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
 dialog.onclose=()=>{frame.innerHTML=''}
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape')menu(false)
- if((dialog.open&&$('.frame img'))||(!dialog.open&&e.target.closest('#gallery'))){
+ if((dialog.open&&$('.frame img:not(.atlasPhoto)'))||(!dialog.open&&e.target.closest('#gallery'))){
   if(e.key==='ArrowRight')shot(currentPic+1)
   if(e.key==='ArrowLeft')shot(currentPic-1)
  }
@@ -341,6 +343,7 @@ data.forEach(([s,r],i)=>{
  $('#bars').append(b)
 })
 $('#bars').children[5].click()
+mountAtlas({t,icon,base,show,reduced})
 const roles={
  bench:[t('Cada banco tiene un punto de apoyo.','Every bench has a seat contact point.'),
  t('Miguel se gira y ajusta la altura de la cadera al asiento. Mateo se orienta hacia el mismo lado antes de sentarse a su lado.','Miguel turns and lowers his hips to the seat. Mateo turns to face the same way before settling beside him.'),
