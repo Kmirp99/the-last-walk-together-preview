@@ -10,7 +10,7 @@ if(en)$('meta[name=description]').content="A boy and his dog in a Unity 6 surviv
 const icon=n=>`<svg aria-hidden="true"><use href="#${n}"/></svg>`
 const num=n=>String(n).padStart(2,'0')
 if(['en','es'].includes(url.searchParams.get('lang')))try{localStorage.setItem('lang',document.documentElement.lang)}catch{}
-const nav=[['project',t('Proyecto','Project')],['gallery',t('Escenarios','Locations')],['maps',t('Mapas','Maps')],['model',t('Personajes','Characters')],['enemies',t('Enemigos','Enemies')],['systems',t('Sistemas','Systems')],['lab',t('Pruebas','Testing')]]
+const nav=[['project',t('Proyecto','Project')],['gallery',t('Escenarios','Locations')],['maps',t('Mapas','Maps')],['model',t('Personajes','Characters')],['enemies',t('Enemigos','Enemies')],['training',t('Jugar','Play')],['systems',t('Sistemas','Systems')],['lab',t('Pruebas','Testing')]]
 const pics=[
 ['touch',t('El paseo','The walk'),t('En esta toma me acerco a Mateo. Bajo la cámara a su altura para que el jugador vea cómo Miguel se arrodilla y el perro levanta la cabeza.','In this shot, I approach Mateo. I lower the camera to his height to show Miguel kneeling and the dog lifting his head.')],
 ['park',t('El parque','The park'),t('La fuente sirve de referencia cuando Miguel se aleja a buscar la pelota. El jugador aprende a seguir el rastro de Mateo en un lugar donde puede equivocarse sin peligro.','The fountain gives players a landmark while looking for the ball. They learn to follow Mateo’s scent trail somewhere it is safe to make mistakes.')],
@@ -44,6 +44,57 @@ const photo=(key,alt,cls='')=>`<img class="${cls}" loading="lazy" src="${base+ke
 const control=(id,label,svg)=>`<button class="round" id="${id}" aria-label="${label}">${icon(svg)}</button>`
 const back=icon('arrow')
 const route=(l)=>{let u=new URL(location.href);u.searchParams.set('lang',l);return u.pathname+u.search}
+const studies=[
+ ['study-block','pit',t('Estación','Station'),t('El foso de bombeo','The pumping pit'),t('En el bloque inicial ya se lee el anillo alrededor del agua. En el juego, la barandilla amarilla recorta ese recorrido entre vapor y tuberías.','The first blockout already defines a ring around the water. In the game, a yellow railing traces that same path through steam and pipes.')],
+ ['study-seat','study-bench',t('Banco','Bench'),t('Sentarse juntos','Taking a seat'),t('En el laboratorio compruebo la altura del asiento y el giro de los dos personajes. En el parque, la cámara baja y deja a Mateo en primer plano.','The test scene isolates seat height and the way both characters turn. In the park, a lower camera brings Mateo into the foreground.')],
+ ['study-duct','gap',t('Verja','Gate'),t('Una puerta para dos','A gate for two'),t('La prueba gris aísla la orden y la apertura. En el parque, la malla de la verja permite ver cómo Mateo alcanza el otro lado.','The greybox isolates the command and the opening mechanism. In the park, the fence mesh lets you follow Mateo to the other side.')],
+ ['study-locker','hide',t('Taquilla','Locker'),t('Mirar por la rendija','Looking through the slit'),t('Las franjas del prototipo limitan el campo de visión. En el anexo, el metal, la oscuridad y el movimiento de la bestia convierten ese límite en una decisión.','The prototype uses slats to restrict the view. In the annex, metal, darkness and the movement of the beast turn that restriction into a decision.')]
+]
+const choices=(attr,names)=>`<div class="switches" role="group">${names.map((n,i)=>`<button data-${attr}="${i}" aria-pressed="${!i}">${n}</button>`).join('')}</div>`
+const compare=`<section class="wrap study" id="process">
+ <div class="kicker">${t('Desarrollo visual','Visual development')}</div>
+ <div class="studyHead"><h2>${t('Del gris <i>al juego.</i>','From greybox <i>to game.</i>')}</h2>${choices('study',studies.map(s=>s[2]))}</div>
+ <div class="compareGrid">
+ <div id="wipe"><img alt="" loading="lazy"><img alt="" loading="lazy"><span>${t('Prototipo','Prototype')}</span><span>${t('En Unity','In Unity')}</span><i aria-hidden="true"></i>
+ <input id="reveal" type="range" min="0" max="100" value="47" aria-label="${t('Comparar prototipo y acabado','Compare prototype and finished art')}"></div>
+ <article aria-live="polite"><small id="studySource"></small><h3 id="studyTitle"></h3><p id="studyCopy"></p><small class="tip">${t('Arrastra la línea para comparar','Drag the divider to compare')}</small></article>
+ </div></section>`
+const training=`<section id="training" class="wrap study">
+ <div class="kicker">${t('Demos jugables · Adaptaciones web','Playable demos · Web adaptations')}</div>
+ <div class="studyHead"><h2>${t('Ponte a <i>prueba.</i>','Try it <i>yourself.</i>')}</h2>
+ ${choices('trial',[t('Sigilo','Stealth'),t('El conducto','The duct')])}</div>
+ <div id="testGrid">
+ <div><div id="arena"><div id="gameHint" role="status">${t('Preparando la escena…','Preparing the scene…')}</div></div>
+ <div class="gameBar"><div id="pad">${['←','↑','↓','→'].map((l,i)=>`<button data-step="${i}" aria-label="${t(['Izquierda','Arriba','Abajo','Derecha'],['Left','Up','Down','Right'])[i]}">${l}</button>`).join('')}</div>
+ <button id="restart">${icon('turn')}${t('Reiniciar','Reset')}</button></div></div>
+ <article><small id="testPhase"></small><h3 id="testTitle"></h3><p id="testCopy"></p>
+ <div id="hearing"><div class="row"><small>${t('Sospecha','Suspicion')}</small><output id="suspicion">0%</output></div><div class="gauge"><i></i></div>
+ ${choices('pace',[t('Agachado','Crouch'),t('Caminar','Walk'),t('Correr','Run')])}
+ <div id="senses"></div></div>
+ <button id="partner" class="btn"></button>
+ <small class="tip">${t('Toca el suelo o usa las flechas · Espacio para la acción','Tap the floor or use arrow keys · Space for action')}</small></article></div>
+ <details id="aiRules"><summary>${t('Cómo detectan a Miguel los enemigos','How the enemies detect Miguel')}</summary>
+ <div class="senseNotes"><div><h3>${t('La bestia','The beast')}</h3>
+ <p>${t('En el laberinto, su campo visual abarca 111°. Agacharse reduce el alcance de 11,6 a 7,9 m. A menos de 2,6 m, si hay visión directa, la detección es inmediata.','In the maze, the beast sees a 111° arc. Crouching cuts its range from 11.6 to 7.9 m. Within 2.6 m, clear sight triggers instant detection.')}</p>
+ <p>${t('En Unity, el oído comprueba la longitud del camino alrededor de obstáculos. Tras perder de vista a Miguel, la bestia busca su última posición. La demo simplifica la navegación con una cuadrícula.','In Unity, hearing checks the length of the path around obstacles. On losing sight of Miguel, the beast searches his last known position. The demo uses a simplified grid for navigation.')}</p></div>
+ <div><h3>${t('El zombi','The zombie')}</h3><p>${t('El zombi comprueba la distancia, el ángulo frontal y los obstáculos entre sus ojos y Miguel. En el anexo, una orden a Mateo desvía su atención y deja libre la espalda durante unos segundos.','The zombie checks distance, its forward angle and obstacles between its eyes and Miguel. In the annex, a command to Mateo draws its attention away, exposing its back for a few seconds.')}</p><a class="link" href="#enemies">${t('Ver sus animaciones','View animations')} ↑</a></div></div></details></section>`
+const performanceBlock=`<section class="wrap study" id="performance">
+ <div class="kicker">${t('Rendimiento · Entrada del tutorial','Performance · Tutorial entrance')}</div>
+ <div class="studyHead"><h2>${t('El coste de <i>cada fotograma.</i>','The cost of <i>each frame.</i>')}</h2></div>
+ <div class="metricsGrid"><div>
+ ${choices('metric',['FPS','Draw calls',t('Triángulos','Triangles'),t('Tiempo P95','P95 time')])}
+ <div id="benchmarks" aria-live="polite"></div>
+ <p id="dataNote"></p></div>
+ <article><small>Unity 6.7 · DX11 · 1080p · DLSS 4</small>
+ <h3>${t('Luces y sombras','Lights and shadows')}</h3>
+ <p>${t('Comparé la misma cámara en Play Mode con dos configuraciones de renderizado. La segunda combina oclusión, una cascada de sombras a 18 m, un atlas de 2048 y seis mapas de sombras locales.','I compared the same camera in Play Mode with two rendering configurations. The second combines occlusion, one shadow cascade at 18 m, a 2048 atlas and six local shadow maps.')}</p>
+ <p>${t('El cambio es conjunto. La comparación no permite atribuir la mejora a una sola opción.','Several settings changed together, so the comparison cannot isolate the gain from one setting.')}</p></article></div>
+ <details><summary>${t('Medición, repetición y prueba de detalle','Measurement, repeat run and detail test')}</summary>
+ <p>${t('Stages8 · 170 fotogramas por fase. FPS calculados a partir del tiempo medio de fotograma. Para geometría y llamadas de dibujo uso la mediana. P95 indica el tiempo que no supera el 95 % de los fotogramas. Al repetir el control apareció un fotograma de 1.210 ms.','Stages8 · 170 frames per phase. FPS is derived from mean frame time. Geometry and draw calls use medians. P95 is the time within which 95% of frames completed. The repeat control included a 1,210 ms frame.')}</p>
+ <p>${t('En una prueba aparte, con el límite de 72 FPS, la entrada mantuvo 71,3 FPS de media durante 2.200 fotogramas. Son pruebas del editor, no del juego completo compilado.','In a separate 72 FPS capped test, the entrance averaged 71.3 FPS over 2,200 frames. These are editor tests, not measurements of the full standalone game.')}</p>
+ <p>${t('En el dormitorio, dos mantas pasan de 239.312 a 100.508 triángulos a distancia. A 16 m, la diferencia media de color en sus siluetas fue de 0,283 sobre 255.','In the bedroom, two blankets go from 239,312 to 100,508 triangles at distance. At 16 m, the average colour difference over their silhouettes was 0.283 out of 255.')}</p></details></section>`
+
+
 $('#site').innerHTML=`
 <header><div class="bar">
 <a class="brand" href="https://kmirp99.netlify.app/#unity-projects" aria-label="Portfolio · Juan Camilo Robles">${back}<i>${icon('lamp')}</i>Camilo Robles</a>
@@ -81,6 +132,7 @@ ${mark(2,t('Diseño de niveles','Level design'))}<div class="row"><h2>${t('Del p
 <article aria-live="polite"><small id="level"></small><h3 id="place"></h3><p id="caption"></p></article></div>
 <div class="thumbs">${pics.map(([key,title],i)=>`<button data-index="${i}" aria-label="${title}">${photo(key,'')}<small>${num(i+1)}</small></button>`).join('')}</div>
 </section>
+${compare}
 <section id="maps" aria-labelledby="mapsTitle"><div class="wrap">
 ${mark(3,t('Diseño de niveles','Level design'))}
 <h2 id="mapsTitle">${t('Mapas','Maps')}<i>.</i></h2>
@@ -150,7 +202,7 @@ ${mark(3,t('Diseño de niveles','Level design'))}
  </div>
  <div class="castBody">
   <p class="lead" id="foeAbout"></p>
-  <div class="foeMenu" hidden>
+  <a class="link tryAI" href="#training">${t('Probar el sigilo','Try stealth')} ↓</a><div class="foeMenu" hidden>
    <label id="foeLook"><small>${t('Apariencia','Appearance')}</small><select id="skin"></select></label>
    <label><small>${t('Animación','Animation')} <span id="clipNo"></span></small><select id="foeClips"></select></label>
    <div class="foeTransport">
@@ -165,6 +217,7 @@ ${mark(3,t('Diseño de niveles','Level design'))}
  </div>
 </div></section>
 
+${training}
 <section id="systems" class="wrap">
 ${mark(6,t('Programación de juego','Gameplay programming'))}<h2>${t('Bajo la <i>superficie.</i>','Beneath the <i>surface.</i>')}</h2>
 <div class="split tech"><div id="techImage"></div><div>${tech.map(([key,title,copy,script],i)=>`<details name="tech" ${i?'':'open'}><summary><small>${num(i+1)}</small>${title}</summary><p>${copy}</p><code>${script}</code></details>`).join('')}</div></div>
@@ -188,9 +241,10 @@ ${mark(6,t('Programación de juego','Gameplay programming'))}<h2>${t('Bajo la <i
 </section>
 <section id="lab"><div class="wrap split">
 <article>${mark(7,t('Pruebas en Unity','Unity playtests'))}<h2>${t('Diez recorridos.<br><i>29 reintentos.</i>','Ten runs.<br><i>29 retries.</i>')}</h2><p>${t('En diez partidas automatizadas en Play Mode, el agente completó los diez objetivos del Refugio, desde explorar la estación hasta descansar con Mateo. En dos recorridos necesitó siete reintentos. La compuerta sigue en revisión.','Across ten automated Play Mode runs, the agent reached all ten shelter objectives, from exploring the station to resting with Mateo. Two runs needed seven retries each. The gate is still under review.')}</p>
-<p>${t('Estas pruebas comprueban que se puede terminar el nivel. Para valorar el miedo o la dificultad hacen falta jugadores.','These tests check that the level can be completed. Judging fear or difficulty takes human players.')}</p></article>
+<p>${t('Estas pruebas comprueban que se puede terminar el nivel. Para valorar el miedo o la dificultad hacen falta jugadores.','These tests check that the level can be completed. Judging fear or difficulty takes human players.')}</p><a class="link" href="#performance">${t('Ver rendimiento','View performance')} ↓</a></article>
 <div class="chart"><div class="row"><small>${t('Duración de la partida','Run time')}</small><small>16 / 12 / 2026</small></div><div id="bars"></div><output id="result"></output></div></div>
 </section>
+${performanceBlock}
 </main>
 <footer><div class="wrap"><div class="kicker">Juan Camilo Robles</div><h2>${t('¿Hablamos?','Let’s talk.')}</h2><div class="actions"><a class="btn" href="https://kmirp99.netlify.app/#contacto">${t('Contacto','Contact')} ${back}</a><a href="https://kmirp99.netlify.app/#unity-projects" class="btn ghost">${t('Volver al portfolio','Back to portfolio')}</a></div>
 <p>${t('Menú, capturas y vídeos de Unity con música y efectos del juego. Los textos de la interfaz del prototipo están en español.','Menu, stills and footage from Unity with in-game music and effects. The prototype’s in-game UI is in Spanish.')}</p></div></footer>`
@@ -379,6 +433,47 @@ data.forEach(([s,r],i)=>{
  $('#bars').append(b)
 })
 $('#bars').children[5].click()
+function switchButtons(name,callback){
+ const buttons=$$('[data-'+name+']')
+ const select=i=>{buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));callback(i)}
+ buttons.forEach((b,i)=>b.onclick=()=>select(i));select(0)
+}
+const divider=$('#reveal')
+divider.oninput=()=>{
+ const tags=$$('#wipe span')
+ tags[0].hidden=divider.value<25
+ tags[1].hidden=divider.value>75
+ $('#wipe').style.setProperty('--cut',divider.value+'%')
+ divider.setAttribute('aria-valuetext',divider.value+'% '+t('prototipo','prototype'))
+}
+switchButtons('study',i=>{
+ const [before,after,label,title,desc]=studies[i]
+ $$('#wipe img').forEach((img,j)=>{img.src=base+(j?after:before)+'.webp';img.alt=label+' · '+(j?t('Juego','Game'):t('Prototipo','Prototype'))})
+ $('#studyTitle').textContent=title;$('#studyCopy').textContent=desc
+ $('#studySource').textContent=i?t('Laboratorio gris / Escena final','Greybox lab / Final scene'):t('Planta inicial / Vista en juego','Early floor plan / Gameplay')
+ divider.value=47;divider.oninput()
+})
+const tests=[[64.81,2324,3763436,17.48],[71.52,1177,2201190,15.77],[42.75,2357,3718991,19.1]]
+switchButtons('metric',i=>{
+ const labels=t(['Control inicial','Ajuste de escena','Control repetido'],['Initial control','Scene settings','Repeat control'])
+ const unit=[' FPS','','',' ms'][i],digits=[1,0,0,2][i]
+ const fmt=n=>n.toLocaleString(t('es-ES','en-GB'),{minimumFractionDigits:digits,maximumFractionDigits:digits})
+ const max=Math.max(...tests.map(v=>v[i]))
+ $('#benchmarks').innerHTML=tests.map((v,j)=>`<div><div class="row"><span>${labels[j]}</span><b>${fmt(v[i])}${unit}</b></div><div class="gauge"><i style="width:${100*v[i]/max}%"></i></div></div>`).join('')
+ $('#dataNote').textContent=t(['La media sube 6,7 FPS frente al control inicial. La repetición muestra el efecto de una pausa larga.','El ajuste ahorra 1.147 llamadas de dibujo por fotograma frente al control inicial.','El ajuste reduce un 41,5 % la geometría enviada a renderizar frente al control inicial.','El P95 baja de 17,48 a 15,77 ms. El 97,1 % de los fotogramas de la segunda fase entra en 16,67 ms.'],['Average frame rate rises by 6.7 FPS over the initial control. The repeat shows the impact of a long stall.','The adjusted scene saves 1,147 draw calls per frame compared with the initial control.','The adjusted scene submits 41.5% fewer triangles than the initial control.','P95 falls from 17.48 to 15.77 ms. In the second phase 97.1% of frames completed within 16.67 ms.'])[i]
+})
+const gameObserver=new IntersectionObserver(entries=>{
+ if(!entries.some(e=>e.isIntersecting))return
+ gameObserver.disconnect()
+ const init=()=>import('./viewer.js?v=studio1').then(m=>m.training(t)).catch(e=>{
+  console.error(e);$('#gameHint').innerHTML='<button>'+t('Se necesita WebGL · Reintentar','WebGL required · Retry')+'</button>'
+  $('#gameHint button').onclick=init
+ })
+ init()
+},{rootMargin:'350px'})
+gameObserver.observe($('#training'))
+
+
 const roles={
  bench:[t('Cada banco tiene un punto de apoyo.','Every bench has a seat contact point.'),
  t('Miguel se gira y ajusta la altura de la cadera al asiento. Mateo se orienta hacia el mismo lado antes de sentarse a su lado.','Miguel turns and lowers his hips to the seat. Mateo turns to face the same way before settling beside him.'),
@@ -407,7 +502,7 @@ describeActor('both')
 const lazy=new IntersectionObserver(entries=>{
  if(!entries.some(e=>e.isIntersecting))return
  lazy.disconnect()
- import('./viewer.js?v=cast2').then(m=>m.mount($('#viewer'),t,reduced,describeActor)).catch(()=>{
+ import('./viewer.js?v=studio1').then(m=>m.mount($('#viewer'),t,reduced,describeActor)).catch(()=>{
   $('#modelHint').textContent=t('El visor necesita WebGL. Puedes ver a los personajes en el tráiler.','The viewer needs WebGL. Watch the characters in the trailer instead.')
  })
 },{rootMargin:'650px'})
@@ -416,7 +511,7 @@ lazy.observe($('#viewer'))
 const foeObserver=new IntersectionObserver(entries=>{
  if(!entries.some(e=>e.isIntersecting))return
  foeObserver.disconnect()
- import('./viewer.js?v=cast2').then(m=>m.enemies($('#foeView'),t,reduced)).catch(()=>{
+ import('./viewer.js?v=studio1').then(m=>m.enemies($('#foeView'),t,reduced)).catch(()=>{
   $('#foeHint').textContent=t('No se pudo cargar el visor de enemigos. Comprueba WebGL y la conexión.','Cannot load the enemy viewer. Check WebGL and your connection.')
  })
 },{rootMargin:'430px'})
