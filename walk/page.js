@@ -10,7 +10,7 @@ if(en)$('meta[name=description]').content="A boy and his dog in a Unity 6 surviv
 const icon=n=>`<svg aria-hidden="true"><use href="#${n}"/></svg>`
 const num=n=>String(n).padStart(2,'0')
 if(['en','es'].includes(url.searchParams.get('lang')))try{localStorage.setItem('lang',document.documentElement.lang)}catch{}
-const nav=[['project',t('Proyecto','Project')],['gallery',t('Escenarios','Locations')],['model',t('Personajes','Characters')],['systems',t('Sistemas','Systems')],['lab',t('Pruebas','Testing')]]
+const nav=[['project',t('Proyecto','Project')],['gallery',t('Escenarios','Locations')],['model',t('Personajes','Characters')],['enemies',t('Enemigos','Enemies')],['systems',t('Sistemas','Systems')],['lab',t('Pruebas','Testing')]]
 const pics=[
 ['touch',t('El paseo','The walk'),t('En esta toma me acerco a Mateo. Bajo la cámara a su altura para que el jugador vea cómo Miguel se arrodilla y el perro levanta la cabeza.','In this shot, I approach Mateo. I lower the camera to his height to show Miguel kneeling and the dog lifting his head.')],
 ['park',t('El parque','The park'),t('La fuente sirve de referencia cuando Miguel se aleja a buscar la pelota. El jugador aprende a seguir el rastro de Mateo en un lugar donde puede equivocarse sin peligro.','The fountain gives players a landmark while looking for the ball. They learn to follow Mateo’s scent trail somewhere it is safe to make mistakes.')],
@@ -108,7 +108,12 @@ ${mark(2,t('Diseño de niveles','Level design'))}<div class="row"><h2>${t('Del p
     <button data-gait="run" aria-pressed="false">${t('Correr','Run')}</button>
     <button id="freeze" aria-label="${t('Pausar','Pause')}">Ⅱ</button>
    </div>
-   <button id="call" class="btn">${icon('paw')}<span>${t('Llamar a Mateo','Call Mateo')}</span></button>
+   <div class="duetActions">
+   <button data-duet="fetch" aria-pressed="false">${t('Lanzar pelota','Play fetch')}</button>
+   <button data-duet="bench" aria-pressed="false">${t('Sentarse','Sit down')}</button>
+   <button data-duet="pet" aria-pressed="false">${t('Acariciar','Pet Mateo')}</button>
+   <button id="call">${icon('paw')}<span>${t('Llamar a Mateo','Call Mateo')}</span></button></div>
+   <div class="duetTrack" hidden><input type="range" min="0" max="1000" step="1" value="0" aria-label="${t('Momento de la interacción','Interaction timeline')}"><output></output></div>
   </div>
   <div class="castInfo" aria-live="polite">
    <p class="lead" id="actorLead"></p>
@@ -119,8 +124,38 @@ ${mark(2,t('Diseño de niveles','Level design'))}<div class="row"><h2>${t('Del p
  </div>
 </div></section>
 
+<section id="enemies"><div class="wrap cast">
+ <div class="castIntro">${mark(4,t('Enemigos','Enemies'))}<h2 id="foeName">${t('El <i>zombi.</i>','The <i>zombie.</i>')}</h2></div>
+ <div class="castStage">
+  <div class="castTabs" role="group" aria-label="${t('Elegir enemigo','Choose enemy')}" hidden>
+    <button data-foe="infected" aria-pressed="true">${t('Zombi','Zombie')}</button>
+    <button data-foe="beast" aria-pressed="false">${t('Bestia del anexo','Annex beast')}</button>
+  </div>
+  <div id="foeView">${photo('alarm',t('Interior del anexo','Inside the annex'))}</div>
+  <div class="modelTools" hidden>
+   <button id="foeWire" aria-pressed="false">${icon('cube')}${t('Esqueleto','Skeleton')}</button>
+   ${control('foeReset',t('Centrar cámara','Reset camera'),'turn')}
+  </div>
+ </div>
+ <div class="castBody">
+  <p class="lead" id="foeAbout"></p>
+  <div class="foeMenu" hidden>
+   <label id="foeLook"><small>${t('Apariencia','Appearance')}</small><select id="skin"></select></label>
+   <label><small>${t('Animación','Animation')} <span id="clipNo"></span></small><select id="foeClips"></select></label>
+   <div class="foeTransport">
+    <button id="clipPrev" aria-label="${t('Animación anterior','Previous clip')}">‹</button>
+    <button id="clipPause" aria-label="${t('Pausar','Pause')}">Ⅱ</button>
+    <button id="clipNext" aria-label="${t('Siguiente animación','Next clip')}">›</button>
+    <input id="clipTime" type="range" value="0" min="0" max="1000" step="1" aria-label="${t('Fotograma de la animación','Animation frame')}">
+    <output id="foeTime"></output>
+   </div>
+  </div>
+  <small id="foeHint" role="status">${t('Cargando enemigos…','Loading enemies…')}</small>
+ </div>
+</div></section>
+
 <section id="systems" class="wrap">
-${mark(4,t('Programación de juego','Gameplay programming'))}<h2>${t('Bajo la <i>superficie.</i>','Beneath the <i>surface.</i>')}</h2>
+${mark(5,t('Programación de juego','Gameplay programming'))}<h2>${t('Bajo la <i>superficie.</i>','Beneath the <i>surface.</i>')}</h2>
 <div class="split tech"><div id="techImage"></div><div>${tech.map(([key,title,copy,script],i)=>`<details name="tech" ${i?'':'open'}><summary><small>${num(i+1)}</small>${title}</summary><p>${copy}</p><code>${script}</code></details>`).join('')}</div></div>
 <div class="split puzzle" id="circuit"><article><div class="kicker">${icon('bolt')}${t('Demo interactiva','Interactive demo')}</div><h2>${t('Devuelve la <i>corriente.</i>','Restore <i>power.</i>')}</h2>
 <p>${t('Gira cada pieza con un toque para conectar la entrada de la izquierda con la salida de la derecha. Solo se ilumina el cable que recibe corriente.','Tap a tile to turn it. Connect the input on the left to the output on the right. Only wires receiving power light up.')}</p>
@@ -141,7 +176,7 @@ ${mark(4,t('Programación de juego','Gameplay programming'))}<h2>${t('Bajo la <i
 <div class="row"><small id="moves"></small><button class="link" id="reset">${icon('turn')}${t('Reiniciar','Reset')}</button></div></div></div>
 </section>
 <section id="lab"><div class="wrap split">
-<article>${mark(5,t('Pruebas en Unity','Unity playtests'))}<h2>${t('Diez recorridos.<br><i>29 reintentos.</i>','Ten runs.<br><i>29 retries.</i>')}</h2><p>${t('En diez partidas automatizadas en Play Mode, el agente completó los diez objetivos del Refugio, desde explorar la estación hasta descansar con Mateo. En dos recorridos necesitó siete reintentos. La compuerta sigue en revisión.','Across ten automated Play Mode runs, the agent reached all ten shelter objectives, from exploring the station to resting with Mateo. Two runs needed seven retries each. The gate is still under review.')}</p>
+<article>${mark(6,t('Pruebas en Unity','Unity playtests'))}<h2>${t('Diez recorridos.<br><i>29 reintentos.</i>','Ten runs.<br><i>29 retries.</i>')}</h2><p>${t('En diez partidas automatizadas en Play Mode, el agente completó los diez objetivos del Refugio, desde explorar la estación hasta descansar con Mateo. En dos recorridos necesitó siete reintentos. La compuerta sigue en revisión.','Across ten automated Play Mode runs, the agent reached all ten shelter objectives, from exploring the station to resting with Mateo. Two runs needed seven retries each. The gate is still under review.')}</p>
 <p>${t('Estas pruebas comprueban que se puede terminar el nivel. Para valorar el miedo o la dificultad hacen falta jugadores.','These tests check that the level can be completed. Judging fear or difficulty takes human players.')}</p></article>
 <div class="chart"><div class="row"><small>${t('Duración de la partida','Run time')}</small><small>16 / 12 / 2026</small></div><div id="bars"></div><output id="result"></output></div></div>
 </section>
@@ -307,6 +342,12 @@ data.forEach(([s,r],i)=>{
 })
 $('#bars').children[5].click()
 const roles={
+ bench:[t('Cada banco tiene un punto de apoyo.','Every bench has a seat contact point.'),
+ t('Miguel se gira y ajusta la altura de la cadera al asiento. Mateo se orienta hacia el mismo lado antes de sentarse a su lado.','Miguel turns and lowers his hips to the seat. Mateo turns to face the same way before settling beside him.'),
+ t('Ver el banco en el parque','Watch the park scene'),394],
+ pet:[t('La mano sigue la cabeza de Mateo.','Miguel’s hand follows Mateo’s head.'),
+ t('Cuando Mateo está sentado, Miguel se arrodilla para acariciarlo. La cinemática inversa ajusta el brazo a la posición del perro durante el gesto.','Once Mateo sits down, Miguel kneels to pet him. Inverse kinematics adjusts Miguel’s arm to the dog’s position throughout the gesture.'),
+ t('Ver la caricia en el juego','Watch the moment in the game'),1233],
  both:[t('Uno lanza la pelota. El otro decide cuándo recogerla.','One throws the ball. The other decides when to pick it up.'),
  t('En Unity, Mateo sigue la pelota mientras rebota y espera a que pierda velocidad para atraparla. Al volver, busca a Miguel aunque el jugador se haya movido.','In Unity, Mateo tracks the bouncing ball and waits for it to slow down before picking it up. On the way back, he follows Miguel even if the player has moved.'),
  t('Ver la jugada en el parque','Watch them play fetch'),148],
@@ -318,7 +359,7 @@ const roles={
  t('Ver a Mateo rastrear','Watch Mateo track a scent'),957]
 }
 function describeActor(key){
- const [lead,body,link,frame]=roles[key]
+ const [lead,body,link,frame]=roles[key]||roles.both
  $('#actorLead').textContent=lead
  $('#actorText').textContent=body
  $('.castFilm span').textContent=link
@@ -328,11 +369,20 @@ describeActor('both')
 const lazy=new IntersectionObserver(entries=>{
  if(!entries.some(e=>e.isIntersecting))return
  lazy.disconnect()
- import('./viewer.js?v=cast1').then(m=>m.mount($('#viewer'),t,reduced,describeActor)).catch(()=>{
+ import('./viewer.js?v=cast2').then(m=>m.mount($('#viewer'),t,reduced,describeActor)).catch(()=>{
   $('#modelHint').textContent=t('El visor necesita WebGL. Puedes ver a los personajes en el tráiler.','The viewer needs WebGL. Watch the characters in the trailer instead.')
  })
 },{rootMargin:'650px'})
 lazy.observe($('#viewer'))
+
+const foeObserver=new IntersectionObserver(entries=>{
+ if(!entries.some(e=>e.isIntersecting))return
+ foeObserver.disconnect()
+ import('./viewer.js?v=cast2').then(m=>m.enemies($('#foeView'),t,reduced)).catch(()=>{
+  $('#foeHint').textContent=t('No se pudo cargar el visor de enemigos. Comprueba WebGL y la conexión.','Cannot load the enemy viewer. Check WebGL and your connection.')
+ })
+},{rootMargin:'430px'})
+foeObserver.observe($('#foeView'))
 
 if(location.hash&&document.getElementById(location.hash.slice(1)))requestAnimationFrame(()=>document.getElementById(location.hash.slice(1)).scrollIntoView({behavior:'instant'}))
 
