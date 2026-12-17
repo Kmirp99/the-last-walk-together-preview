@@ -1,4 +1,3 @@
-import {atlasMarkup,mountAtlas} from './atlas.js?v=maps1'
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)]
 const base='./walk/'
 const url=new URL(location.href)
@@ -79,10 +78,20 @@ ${control('menuButton',t('Menú','Menu'),'menu')}</div><div class="progress"></d
 ${mark(2,t('Diseño de niveles','Level design'))}<div class="row"><h2>${t('Del parque <i>al refugio.</i>','From park <i>to shelter.</i>')}</h2>
 <div class="controls"><small id="count"></small>${control('prev',t('Anterior','Previous'),'arrow')}${control('next',t('Siguiente','Next'),'arrow')}</div></div>
 <div class="landscape"><button id="enlarge" aria-label="${t('Ampliar captura','Enlarge still')}"><img id="scene" alt="" loading="lazy"><i>${icon('expand')}</i></button>
-<article aria-live="polite"><small id="level"></small><h3 id="place"></h3><p id="caption"></p><button class="link" id="onMap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13Z"/><circle cx="12" cy="9" r="3"/></svg>${t('Ver en el mapa','Show on map')}</button></article></div>
+<article aria-live="polite"><small id="level"></small><h3 id="place"></h3><p id="caption"></p></article></div>
 <div class="thumbs">${pics.map(([key,title],i)=>`<button data-index="${i}" aria-label="${title}">${photo(key,'')}<small>${num(i+1)}</small></button>`).join('')}</div>
 </section>
-${atlasMarkup(t,icon,mark)}
+<section id="maps" aria-labelledby="mapsTitle"><div class="wrap">
+${mark(3,t('Diseño de niveles','Level design'))}
+<h2 id="mapsTitle">${t('Mapas','Maps')}<i>.</i></h2>
+<div class="plans">
+ <figure><figcaption>${t('El barrio','The neighbourhood')}</figcaption><img loading="lazy" decoding="async" width="2880" height="2880" src="${base}level-1.webp" alt="${t('Vista aérea del barrio con el parque al este y el puente de salida al sur','Overhead view of the neighbourhood with the park to the east and the exit bridge to the south')}"></figure>
+ <div>
+  <figure><figcaption>${t('Estación de bombeo','Pumping station')}</figcaption><img loading="lazy" decoding="async" width="3060" height="1800" src="${base}level-2.webp" alt="${t('Planta de la estación con depósitos, foso circular y sala de generadores','Station floor plan with tanks, a circular pit and the generator room')}"></figure>
+  <figure><figcaption>${t('El laberinto','The maze')}</figcaption><img loading="lazy" decoding="async" width="2964" height="1560" src="${base}level-3.webp" alt="${t('Pasillos entre estanterías y acceso al refugio en el extremo este','Aisles between shelves and the shelter entrance at the eastern end')}"></figure>
+ </div>
+</div>
+</div></section>
 <section id="model"><div class="wrap cast">
  <div class="castIntro">${mark(4,t('Personajes en 3D','3D characters'))}
   <h2>Miguel <i>${t('y','&')} Mateo.</i></h2>
@@ -212,11 +221,11 @@ function shot(i,center=true){
  $('#scene').src=base+src+'.webp';$('#scene').alt=title
  $('#count').textContent=num(currentPic+1)+' / '+pics.length
  $('#level').textContent=(currentPic<6?t('Nivel 01','Level 01'):t('Nivel 02','Level 02'))+'   /   Unity 6'
- $('#onMap').dataset.shot=currentPic;$('#place').textContent=title;$('#caption').textContent=desc
+ $('#place').textContent=title;$('#caption').textContent=desc
  $$('.thumbs button').forEach((b,j)=>b.setAttribute('aria-pressed',j===currentPic))
  const rail=$('.thumbs'),b=rail.children[currentPic]
  if(center)rail.scrollTo({left:b.offsetLeft-(rail.clientWidth-b.clientWidth)/2,behavior:reduced?'instant':'smooth'})
- if(dialog.open&&$('.frame img:not(.atlasPhoto)')){ $('.frame img').src=$('#scene').src;$('.frame img').alt=title;$('.frame span').textContent=$('#count').textContent+'  ·  '+title }
+ if(dialog.open&&$('.frame img')){ $('.frame img').src=$('#scene').src;$('.frame img').alt=title;$('.frame span').textContent=$('#count').textContent+'  ·  '+title }
 }
 shot(0,false)
 $('#prev').onclick=()=>shot(currentPic-1);$('#next').onclick=()=>shot(currentPic+1)
@@ -232,7 +241,7 @@ dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
 dialog.onclose=()=>{frame.innerHTML=''}
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape')menu(false)
- if((dialog.open&&$('.frame img:not(.atlasPhoto)'))||(!dialog.open&&e.target.closest('#gallery'))){
+ if((dialog.open&&$('.frame img'))||(!dialog.open&&e.target.closest('#gallery'))){
   if(e.key==='ArrowRight')shot(currentPic+1)
   if(e.key==='ArrowLeft')shot(currentPic-1)
  }
@@ -343,7 +352,6 @@ data.forEach(([s,r],i)=>{
  $('#bars').append(b)
 })
 $('#bars').children[5].click()
-mountAtlas({t,icon,base,show,reduced})
 const roles={
  bench:[t('Cada banco tiene un punto de apoyo.','Every bench has a seat contact point.'),
  t('Miguel se gira y ajusta la altura de la cadera al asiento. Mateo se orienta hacia el mismo lado antes de sentarse a su lado.','Miguel turns and lowers his hips to the seat. Mateo turns to face the same way before settling beside him.'),
@@ -437,4 +445,3 @@ new MutationObserver(playMenu).observe(dialog,{attributes:true,attributeFilter:[
 dialog.addEventListener('close',()=>fx(close))
 new IntersectionObserver(([e])=>{visible=e.intersectionRatio>.38;playMenu()},{threshold:[0,.38,.4,1]}).observe($('.hero'))
 playMenu()
-
