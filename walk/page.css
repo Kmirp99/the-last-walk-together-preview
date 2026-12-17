@@ -472,7 +472,7 @@ body:has(.studioFull){overflow:hidden}
 
 .proof{display:grid;grid-template-columns:1.28fr 1fr;gap:6%;align-items:center;margin-top:32px}
 .proof article{min-width:0}
-.proofStage{position:relative;min-width:0;width:100%;aspect-ratio:1.2;border:1px solid var(--line);background:radial-gradient(ellipse at 42% 42%,#694535,#242220 60%,#0b1413)}
+.proofStage{position:relative;min-width:0;width:100%;aspect-ratio:1.2;border:1px solid var(--line);background:radial-gradient(ellipse at 42% 42%,#63332b,#251d1c 60%,#0b1413)}
 .proofStage canvas{position:absolute;width:100%;height:100%;inset:0;cursor:grab}
 .proofStage canvas:active{cursor:grabbing}
 .proofStage small,.proofStage button{position:absolute;z-index:1;left:5%;top:5%;font:600 12px/1.5 monospace;pointer-events:none}
@@ -487,6 +487,7 @@ body:has(.studioFull){overflow:hidden}
 .proofInfo i{height:100%;display:block;background:var(--gold)}
 @media(max-width:900px){.proof{grid-template-columns:1fr;gap:22px}.proofStage{aspect-ratio:1.45}.proof .switches button{padding:9px 12px;font-size:13px}.proof article h3{margin-block:15px}.proofStage small{font-size:11px}.proofStage button{padding:5px 10px}}
 
+.proofStage .proofPlay{left:4%;right:auto}.proofPlay[hidden]{display:none}
 
 #making,#hours,#materials,#production{border-top:1px solid var(--line)}
 #making .kicker,#production>.kicker,#materials>.kicker,#hours .kicker{color:var(--gold);margin-bottom:20px}
@@ -569,3 +570,10 @@ body:has(.studioFull){overflow:hidden}
 .movieDownloads{margin:18px 0 0}.study .movieDownloads a{color:var(--gold)}
 @media (min-width:1000px){#making .studyHead h2{font-size:clamp(54px,5.45vw,95px)}}
 @media(max-width:425px){#switchView{font-size:11px;white-space:nowrap} .editTimeline button{min-width:24px;padding:8px 3px}}
+
+.patrolCuts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.patrolCuts .btn{font-size:.84rem;min-height:44px;padding:10px 14px;gap:8px;line-height:1.35}
+.patrolCuts .btn small{font-size:.7rem;letter-spacing:0}
+.patrolCuts .btn:last-child{background:transparent;color:#f6eed9;border:1px solid #ffc06d75}
+.patrolCuts .btn:last-child:is(:hover,:focus-visible){background:#ffc06d17;color:#ffc06d}
+@media(max-width:480px){.patrolCuts .btn{width:100%;justify-content:center}}

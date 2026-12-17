@@ -34,9 +34,10 @@ const tech=[
 ['grid',t('Inspección y controles','Inspection and controls'),t('Al abrir el cuadro eléctrico bloqueo el movimiento de Miguel. El mapa de acciones de inspección recibe la entrada y, al cerrar, se recupera el mapa anterior. Así, mover el cursor no desplaza al personaje.','When the switchboard opens, I lock Miguel’s movement. An inspection action map takes input and the previous map returns on exit. Moving the cursor leaves the character in place.'),'InputMapRouter · PlayerMovement · AnnexGeneratorPowerPuzzle',t('Interfaz de Unity','Unity interface')]
 ]
 const films={
- 'walk-reel':[t('Tráiler de juego','Gameplay trailer'),'duo','00:48'],
- 'play':[t('En partida · Casa y estación','Gameplay · Home and station'),'sun','00:19'],
- 'pet':[t('Cámara y animación · La caricia','Camera and animation · Petting Mateo'),'touch','00:07']
+ 'walk-reel':[t('Tráiler · Escenas en Unity','Trailer · Unity scenes'),'duo','00:42'],
+ 'play':[t('La bestia · Patrulla en el Anexo','The beast · Annex patrol'),'patrol','00:15'],
+ 'search':[t('Ciclo de marcha · Vista lateral','Walk cycle · Side view'),'search','00:08'],
+ 'pet':[t('Cámara y animación · La caricia','Camera and animation · Petting Mateo'),'pet-shot','00:07']
 }
 const movie=(id,label)=>`<button class="btn" data-film="${id}">${icon('play')}${label}<small>${films[id][2]}</small></button>`
 const mark=(i,label)=>`<div class="eyebrow"><span>${num(i)}</span> / ${label}</div>`
@@ -52,7 +53,7 @@ const chapters60=[
  [20,'Unity · URP',t('De día a noche','Day into night'),t('Monté e iluminé el parque. Al acercarse a casa baja la luz del sol y se encienden las farolas. El atardecer avanza aunque el jugador vuelva sobre sus pasos.','I assembled and lit the park. The sun dims and streetlamps come on as Miguel approaches home. Backtracking never turns the clock back.'),'hours',t('Comparar la luz','Compare lighting')],
  [30,'Level design',t('Cambiar el ritmo','Changing the pace'),t('En el barrio, la calle deja espacio para correr. En la estación, un pasillo estrecho obliga a mirar lo que hay tras cada giro.','In the neighbourhood, the street leaves room to run. At the station, tight corridors make players check each corner.'),'gallery',t('Recorrer escenarios','Explore locations')],
  [37,'C# · Gameplay',t('Recordar una pista','Recalling a clue'),t('Diseñé el olfato para recuperar el hilo de la exploración. Mateo señala pistas descubiertas y pendientes. Al resolver el objetivo, el rastro desaparece.','I designed tracking to help players pick up where they left off. Mateo marks known, unresolved clues. Completing the objective clears the trail.'),'mechanics',t('Ver las mecánicas','Explore mechanics')],
- [45,'IA · Audio',t('Oír antes de ver','Hear it first'),t('En el laberinto, la bestia calcula la distancia que debe recorrer hasta el ruido. Perder de vista a Miguel la lleva a buscar su última posición conocida.','In the maze, the beast checks the path length to a sound. When Miguel slips out of sight, it investigates his last known position.'),'enemies',t('Conocer a la bestia','Inspect the beast')],
+ [45,'Blender · Unity',t('La bestia en marcha','The beast in motion'),t('Primero se aprecia el paso de perfil en Blender. Después, la cámara sigue su patrulla en el laberinto de Unity, donde las luces de alarma recortan la silueta de la bestia.','A side view in Blender isolates the stride. The camera then tracks its patrol in Unity’s maze, where alarm lights outline the beast.'),'enemies',t('Conocer a la bestia','Inspect the beast')],
  [54.5,'Juan Camilo Robles',t('Miguel y Mateo','Miguel and Mateo'),t('Programación de gameplay, diseño de niveles y puesta en escena en Unity. El proyecto sigue en desarrollo para PC.','Gameplay programming, level design and staging in Unity. The game is in development for PC.'),'production',t('Ver responsabilidades','View responsibilities')]
 ]
 if(en)chapters60[5][1]='AI · Audio'
@@ -103,7 +104,7 @@ const craft=`<section class="study wrap" id="lighting">
 <h2>${t('Escuchar el <i>refugio.</i>','Inside the <i>soundscape.</i>')}</h2>
 <div class="listen"><div>${tabs('stem',t(['Música','Bombas','Pasos','Zombi','Palanca'],['Music','Pumps','Pawsteps','Zombie','Lever']))}<h3 id="stemName"></h3><p id="stemCopy"></p><audio controls preload="none"></audio></div><div class="trackStill">${photo('forest','')}<canvas width="720" height="90" aria-hidden="true"></canvas></div></div></section>`
 const anatomy=`<section id="mechanics" class="study wrap"><div class="kicker">Gameplay · Unity</div>
-<div class="studyHead"><h2>${t('Anatomía de una <i>acción.</i>','Anatomy of an <i>action.</i>')}</h2>${tabs('clip',t(['Olfato','Válvula','Empuje'],['Scent','Valve','Push']))}</div>
+<div class="studyHead"><h2>${t('Anatomía de una <i>acción.</i>','Anatomy of an <i>action.</i>')}</h2>${tabs('clip',t(['Olfato','Caminata','Empuje'],['Scent','Gait','Push']))}</div>
 <div class="compareGrid"><video id="analysisFilm" playsinline controls muted loop preload="none"></video><article><small id="mechanicNo"></small><h3 id="clipName"></h3><p id="clipText"></p><div id="beats"></div></article></div></section>`
 const diagrams=`<section id="architecture" class="study wrap"><div class="kicker">${t('Arquitectura de juego','Gameplay architecture')}</div>
 <div class="studyHead"><h2>${t('De la señal a la <i>respuesta.</i>','From signal to <i>response.</i>')}</h2>${tabs('flow',[t('IA','AI'),'Animator','Cinemachine','C#',t('Circuito','Circuit')])}</div>
@@ -241,18 +242,18 @@ ${mark(3,t('Diseño de niveles','Level design'))}
   <div class="castInfo" aria-live="polite">
    <p class="lead" id="actorLead"></p>
    <p id="actorText"></p>
-   <button class="castFilm" data-film="walk-reel" data-start="148">${icon('play')}<span></span></button>
+   <button class="castFilm" data-film="walk-reel" data-start="66">${icon('play')}<span></span></button>
   </div>
   <small id="modelHint" role="status">${t('Preparando personajes…','Loading characters…')}</small>
  </div>
 </div></section>
 
 <section id="enemies"><div class="wrap cast">
- <div class="castIntro">${mark(5,t('Enemigos','Enemies'))}<h2 id="foeName">${t('El <i>zombi.</i>','The <i>zombie.</i>')}</h2></div>
+ <div class="castIntro">${mark(5,t('Enemigos','Enemies'))}<h2 id="foeName">${t('La <i>bestia.</i>','The <i>beast.</i>')}</h2></div>
  <div class="castStage">
   <div class="castTabs" role="group" aria-label="${t('Elegir enemigo','Choose enemy')}" hidden>
-    <button data-foe="infected" aria-pressed="true">${t('Zombi','Zombie')}</button>
-    <button data-foe="beast" aria-pressed="false">${t('Bestia del anexo','Annex beast')}</button>
+    <button data-foe="beast" aria-pressed="true">${t('Bestia del anexo','Annex beast')}</button>
+    <button data-foe="infected" aria-pressed="false">${t('Zombi','Zombie')}</button>
   </div>
   <div id="foeView">${photo('alarm',t('Interior del anexo','Inside the annex'))}</div>
   <div class="modelTools" hidden>
@@ -274,6 +275,10 @@ ${mark(3,t('Diseño de niveles','Level design'))}
    </div>
   </div>
   <small id="foeHint" role="status">${t('Cargando enemigos…','Loading enemies…')}</small>
+  <div class="patrolCuts" role="group" aria-label="${t('Vídeos de la bestia','Beast footage')}">
+   ${movie('play',t('Patrulla en el Anexo','Annex patrol'))}
+   ${movie('search',t('Caminata de perfil','Side view'))}
+  </div>
  </div>
 </div>${detection}</section>
 
@@ -384,11 +389,11 @@ $$('[data-film]').forEach(b=>b.onclick=()=>{
 function addChapters(video){
  const chapters=[
   [0,t('Parque','Park')],
-  [148,t('Pelota','Fetch')],
-  [394,t('Banco','Bench')],
-  [573,t('Caja','Crate')],
-  [669,t('Huida','Escape')],
-  [825,t('Anexo','Annex')]
+  [66,t('Pelota','Fetch')],
+  [321,t('Banco','Bench')],
+  [687,t('Caja','Crate')],
+  [792,t('Rastro','Trail')],
+  [960,t('Bestia','Beast')]
  ]
  const strip=document.createElement('div')
  strip.className='chapters'
@@ -472,13 +477,13 @@ const roles={
  t('Ver la caricia en el juego','Watch the moment in the game'),1233],
  both:[t('Uno lanza la pelota. El otro decide cuándo recogerla.','One throws the ball. The other decides when to pick it up.'),
  t('En Unity, Mateo sigue la pelota mientras rebota y espera a que pierda velocidad para atraparla. Al volver, busca a Miguel aunque el jugador se haya movido.','In Unity, Mateo tracks the bouncing ball and waits for it to slow down before picking it up. On the way back, he follows Miguel even if the player has moved.'),
- t('Ver la jugada en el parque','Watch them play fetch'),148],
+ t('Ver la jugada en el parque','Watch them play fetch'),66],
  miguel:[t('La fuerza del lanzamiento se ve en el brazo de Miguel.','You can read the power of the throw in Miguel’s arm.'),
  t('Al cargar el tiro, la mano retrocede con la pelota. Al soltarla, el objeto se separa de la mano y la física de Unity se encarga del vuelo y los rebotes.','As the player charges a throw, Miguel draws his hand back with the ball. Once he releases it, Unity physics takes over the flight and bounces.'),
- t('Ver el lanzamiento','Watch the throw'),148],
+ t('Ver el lanzamiento','Watch the throw'),66],
  mateo:[t('Mateo también encuentra caminos.','Mateo can find a way through.'),
  t('En el anexo, la orden de rastrear hace que Mateo se adelante. El rastro señala una pista pendiente y deja de aparecer cuando el jugador la resuelve.','In the annex, the tracking command sends Mateo ahead. His trail points to an unresolved clue and disappears once the player solves it.'),
- t('Ver a Mateo rastrear','Watch Mateo track a scent'),957]
+ t('Ver a Mateo rastrear','Watch Mateo track a scent'),792]
 }
 function describeActor(key){
  const [lead,body,link,frame]=roles[key]||roles.both
@@ -491,7 +496,7 @@ describeActor('both')
 const lazy=new IntersectionObserver(entries=>{
  if(!entries.some(e=>e.isIntersecting))return
  lazy.disconnect()
- import('./viewer.js?v=studio60').then(m=>m.mount($('#viewer'),t,reduced,describeActor)).catch(()=>{
+ import('./viewer.js?v=retake1').then(m=>m.mount($('#viewer'),t,reduced,describeActor)).catch(()=>{
   $('#modelHint').textContent=t('El visor necesita WebGL. Puedes ver a los personajes en el tráiler.','The viewer needs WebGL. Watch the characters in the trailer instead.')
  })
 },{rootMargin:'650px'})
@@ -500,7 +505,7 @@ lazy.observe($('#viewer'))
 const foeObserver=new IntersectionObserver(entries=>{
  if(!entries.some(e=>e.isIntersecting))return
  foeObserver.disconnect()
- import('./viewer.js?v=studio60').then(m=>m.enemies($('#foeView'),t,reduced)).catch(()=>{
+ import('./viewer.js?v=retake1').then(m=>m.enemies($('#foeView'),t,reduced)).catch(()=>{
   $('#foeHint').textContent=t('No se pudo cargar el visor de enemigos. Comprueba WebGL y la conexión.','Cannot load the enemy viewer. Check WebGL and your connection.')
  })
 },{rootMargin:'430px'})
@@ -599,9 +604,9 @@ deck.onplay=()=>music.pause()
 new IntersectionObserver(([e])=>{if(!e.isIntersecting)deck.pause()}).observe($('#audioLab'))
 const film=$('#analysisFilm')
 const cuts=[
- ['trace','radial',t('Seguir una pista','Following a lead'),t('Mateo solo recupera una pista que Miguel ya descubrió. La línea indica el camino y desaparece al resolver el objetivo.','Mateo can only recover a clue Miguel has already discovered. The trail shows the route and disappears once the objective is solved.'),[0,1.9,3.55],t(['La orden','Mateo olfatea','Aparece el rastro'],['Command','Mateo sniffs','Trail appears'])],
- ['search','lever',t('Leer la sala','Reading the room'),t('La rueda roja destaca sobre el hormigón. Al rodear la columna, el jugador ve la tubería y el pasillo que queda por explorar.','The red wheel stands out against concrete. Rounding the column reveals the pipe and the corridor still to explore.'),[0,1.6,3.25],t(['Localizar la válvula','Rodear la columna','Buscar la siguiente pista'],['Spot the valve','Round the column','Look for the next clue'])],
- ['push','sun',t('Hacer fuerza','Putting weight behind it'),t('Las manos hacen contacto antes de que la caja se mueva. El paso corto y la inclinación del torso transmiten el peso durante el empuje.','The hands make contact before the crate moves. Short steps and a forward lean convey its weight throughout the push.'),[0,.95,2.8],t(['Aproximación','Contacto de las manos','Desplazamiento'],['Approach','Hand contact','Movement'])]
+ ['trace','radial',t('Seguir una pista','Following a lead'),t('Mateo solo recupera una pista que Miguel ya descubrió. La línea indica el camino y desaparece al resolver el objetivo.','Mateo can only recover a clue Miguel has already discovered. The trail shows the route and disappears once the objective is solved.'),[0,.8,2.7],t(['La pista','Mateo olfatea','Aparece el rastro'],['Clue','Mateo sniffs','Trail appears'])],
+ ['search','search',t('La marcha de la bestia','The beast’s gait'),t('Sigue el apoyo de las garras y el movimiento de los hombros. La cámara de Blender sigue el ciclo de marcha alternativo del juego, sin cortes y a su velocidad original.','Watch the claws plant and the shoulders shift. This continuous side view in Blender follows the game’s alternate walk cycle at its original speed.'),[0,2.5,5],t(['Vista de perfil','Movimiento del lomo','Repetición del paso'],['Side view','Back movement','Stride repeats'])],
+ ['push','sun',t('Hacer fuerza','Putting weight behind it'),t('Las manos hacen contacto antes de que la caja se mueva. El paso corto y la inclinación del torso transmiten el peso durante el empuje.','The hands make contact before the crate moves. Short steps and a forward lean convey its weight throughout the push.'),[0,.56,1.45],t(['Aproximación','Contacto de las manos','Desplazamiento'],['Approach','Hand contact','Movement'])]
 ]
 let clip=-1
 function beat(){
@@ -637,10 +642,10 @@ $('#openTour').onclick=()=>{
  show('<video id="feature" playsinline controls src="'+base+'tour.mp4"></video><span id="cue"></span>', 'The Last Walk Together')
  const feature=$('#feature')
  frame.requestFullscreen?.().catch(()=>{})
-const subtitles=t(['El parque','El paseo','Tras la pelota','Un respiro','Cae la tarde','Abrir paso','La huida','El anexo','El rastro','La alarma','La salida','Miguel y Mateo'],['The park','The walk','Fetch','A quiet moment','Dusk','Making way','Escape','The annex','The trail','The alarm','The way out','Miguel and Mateo'])
+const subtitles=t(['La fuente','Tras la pelota','El banco','La estación','Abrir paso','El Anexo','La bestia','Miguel y Mateo'],['The fountain','Fetch','The bench','The station','Making way','The Annex','The beast','Miguel and Mateo'])
 const cueLabel=$("#cue")
 function cue(){
- const i=Math.min(11,Math.floor(feature.currentTime/4))
+ const i=Math.min(subtitles.length-1,Math.floor(feature.currentTime/4))
  cueLabel.textContent=String(i+1).padStart(2,'0')+'   /   '+subtitles[i]
 }
  feature.ontimeupdate=cue;cue()
@@ -717,7 +722,7 @@ const proofObserver=new IntersectionObserver(entries=>{
  proofObserver.disconnect()
  const node=$('#propStage')
  async function loadProof(){
-  try{node.replaceChildren();await (await import('./viewer.js?v=studio60')).workshop(node,t,base)}
+  try{node.replaceChildren();await (await import('./viewer.js?v=retake1')).workshop(node,t,base)}
   catch(e){console.error(e);const b=document.createElement('button');b.textContent=t('El visor necesita WebGL · Reintentar','WebGL required · Retry');b.onclick=loadProof;node.replaceChildren(b)}
  }
  loadProof()
