@@ -10,7 +10,7 @@ if(en)$('meta[name=description]').content="A boy and his dog in a Unity 6 surviv
 const icon=n=>`<svg aria-hidden="true"><use href="#${n}"/></svg>`
 const num=n=>String(n).padStart(2,'0')
 if(['en','es'].includes(url.searchParams.get('lang')))try{localStorage.setItem('lang',document.documentElement.lang)}catch{}
-const nav=[['project',t('Proyecto','Project')],['gallery',t('Escenarios','Locations')],['maps',t('Mapas','Maps')],['model',t('Personajes','Characters')],['enemies',t('Enemigos','Enemies')],['training',t('Jugar','Play')],['systems',t('Sistemas','Systems')],['lab',t('Pruebas','Testing')]]
+const nav=[['project',t('Proyecto','Project')],['gallery',t('Escenarios','Locations')],['maps',t('Mapas','Maps')],['model',t('Personajes','Characters')],['enemies',t('Enemigos','Enemies')],['systems',t('Sistemas','Systems')],['lab',t('Pruebas','Testing')]]
 const pics=[
 ['touch',t('El paseo','The walk'),t('En esta toma me acerco a Mateo. Bajo la cámara a su altura para que el jugador vea cómo Miguel se arrodilla y el perro levanta la cabeza.','In this shot, I approach Mateo. I lower the camera to his height to show Miguel kneeling and the dog lifting his head.')],
 ['park',t('El parque','The park'),t('La fuente sirve de referencia cuando Miguel se aleja a buscar la pelota. El jugador aprende a seguir el rastro de Mateo en un lugar donde puede equivocarse sin peligro.','The fountain gives players a landmark while looking for the ball. They learn to follow Mateo’s scent trail somewhere it is safe to make mistakes.')],
@@ -59,25 +59,11 @@ const compare=`<section class="wrap study" id="process">
  <input id="reveal" type="range" min="0" max="100" value="47" aria-label="${t('Comparar prototipo y acabado','Compare prototype and finished art')}"></div>
  <article aria-live="polite"><small id="studySource"></small><h3 id="studyTitle"></h3><p id="studyCopy"></p><small class="tip">${t('Arrastra la línea para comparar','Drag the divider to compare')}</small></article>
  </div></section>`
-const training=`<section id="training" class="wrap study">
- <div class="kicker">${t('Demos jugables · Adaptaciones web','Playable demos · Web adaptations')}</div>
- <div class="studyHead"><h2>${t('Ponte a <i>prueba.</i>','Try it <i>yourself.</i>')}</h2>
- ${choices('trial',[t('Sigilo','Stealth'),t('El conducto','The duct')])}</div>
- <div id="testGrid">
- <div><div id="arena"><div id="gameHint" role="status">${t('Preparando la escena…','Preparing the scene…')}</div></div>
- <div class="gameBar"><div id="pad">${['←','↑','↓','→'].map((l,i)=>`<button data-step="${i}" aria-label="${t(['Izquierda','Arriba','Abajo','Derecha'],['Left','Up','Down','Right'])[i]}">${l}</button>`).join('')}</div>
- <button id="restart">${icon('turn')}${t('Reiniciar','Reset')}</button></div></div>
- <article><small id="testPhase"></small><h3 id="testTitle"></h3><p id="testCopy"></p>
- <div id="hearing"><div class="row"><small>${t('Sospecha','Suspicion')}</small><output id="suspicion">0%</output></div><div class="gauge"><i></i></div>
- ${choices('pace',[t('Agachado','Crouch'),t('Caminar','Walk'),t('Correr','Run')])}
- <div id="senses"></div></div>
- <button id="partner" class="btn"></button>
- <small class="tip">${t('Toca el suelo o usa las flechas · Espacio para la acción','Tap the floor or use arrow keys · Space for action')}</small></article></div>
- <details id="aiRules"><summary>${t('Cómo detectan a Miguel los enemigos','How the enemies detect Miguel')}</summary>
+const detection=`<div class="wrap study detection"><details id="aiRules"><summary>${t('Cómo detectan a Miguel los enemigos','How the enemies detect Miguel')}</summary>
  <div class="senseNotes"><div><h3>${t('La bestia','The beast')}</h3>
  <p>${t('En el laberinto, su campo visual abarca 111°. Agacharse reduce el alcance de 11,6 a 7,9 m. A menos de 2,6 m, si hay visión directa, la detección es inmediata.','In the maze, the beast sees a 111° arc. Crouching cuts its range from 11.6 to 7.9 m. Within 2.6 m, clear sight triggers instant detection.')}</p>
- <p>${t('En Unity, el oído comprueba la longitud del camino alrededor de obstáculos. Tras perder de vista a Miguel, la bestia busca su última posición. La demo simplifica la navegación con una cuadrícula.','In Unity, hearing checks the length of the path around obstacles. On losing sight of Miguel, the beast searches his last known position. The demo uses a simplified grid for navigation.')}</p></div>
- <div><h3>${t('El zombi','The zombie')}</h3><p>${t('El zombi comprueba la distancia, el ángulo frontal y los obstáculos entre sus ojos y Miguel. En el anexo, una orden a Mateo desvía su atención y deja libre la espalda durante unos segundos.','The zombie checks distance, its forward angle and obstacles between its eyes and Miguel. In the annex, a command to Mateo draws its attention away, exposing its back for a few seconds.')}</p><a class="link" href="#enemies">${t('Ver sus animaciones','View animations')} ↑</a></div></div></details></section>`
+ <p>${t('En Unity, el oído comprueba la longitud del camino alrededor de obstáculos. Tras perder de vista a Miguel, la bestia busca su última posición.','In Unity, hearing checks the length of the path around obstacles. On losing sight of Miguel, the beast searches his last known position.')}</p></div>
+ <div><h3>${t('El zombi','The zombie')}</h3><p>${t('El zombi comprueba la distancia, el ángulo frontal y los obstáculos entre sus ojos y Miguel. En el anexo, una orden a Mateo desvía su atención y deja libre la espalda durante unos segundos.','The zombie checks distance, its forward angle and obstacles between its eyes and Miguel. In the annex, a command to Mateo draws its attention away, exposing its back for a few seconds.')}</p></div></div></details></div>`
 const performanceBlock=`<section class="wrap study" id="performance">
  <div class="kicker">${t('Rendimiento · Entrada del tutorial','Performance · Tutorial entrance')}</div>
  <div class="studyHead"><h2>${t('El coste de <i>cada fotograma.</i>','The cost of <i>each frame.</i>')}</h2></div>
@@ -202,7 +188,7 @@ ${mark(3,t('Diseño de niveles','Level design'))}
  </div>
  <div class="castBody">
   <p class="lead" id="foeAbout"></p>
-  <a class="link tryAI" href="#training">${t('Probar el sigilo','Try stealth')} ↓</a><div class="foeMenu" hidden>
+  <div class="foeMenu" hidden>
    <label id="foeLook"><small>${t('Apariencia','Appearance')}</small><select id="skin"></select></label>
    <label><small>${t('Animación','Animation')} <span id="clipNo"></span></small><select id="foeClips"></select></label>
    <div class="foeTransport">
@@ -215,9 +201,8 @@ ${mark(3,t('Diseño de niveles','Level design'))}
   </div>
   <small id="foeHint" role="status">${t('Cargando enemigos…','Loading enemies…')}</small>
  </div>
-</div></section>
+</div>${detection}</section>
 
-${training}
 <section id="systems" class="wrap">
 ${mark(6,t('Programación de juego','Gameplay programming'))}<h2>${t('Bajo la <i>superficie.</i>','Beneath the <i>surface.</i>')}</h2>
 <div class="split tech"><div id="techImage"></div><div>${tech.map(([key,title,copy,script],i)=>`<details name="tech" ${i?'':'open'}><summary><small>${num(i+1)}</small>${title}</summary><p>${copy}</p><code>${script}</code></details>`).join('')}</div></div>
@@ -462,16 +447,6 @@ switchButtons('metric',i=>{
  $('#benchmarks').innerHTML=tests.map((v,j)=>`<div><div class="row"><span>${labels[j]}</span><b>${fmt(v[i])}${unit}</b></div><div class="gauge"><i style="width:${100*v[i]/max}%"></i></div></div>`).join('')
  $('#dataNote').textContent=t(['La media sube 6,7 FPS frente al control inicial. La repetición muestra el efecto de una pausa larga.','El ajuste ahorra 1.147 llamadas de dibujo por fotograma frente al control inicial.','El ajuste reduce un 41,5 % la geometría enviada a renderizar frente al control inicial.','El P95 baja de 17,48 a 15,77 ms. El 97,1 % de los fotogramas de la segunda fase entra en 16,67 ms.'],['Average frame rate rises by 6.7 FPS over the initial control. The repeat shows the impact of a long stall.','The adjusted scene saves 1,147 draw calls per frame compared with the initial control.','The adjusted scene submits 41.5% fewer triangles than the initial control.','P95 falls from 17.48 to 15.77 ms. In the second phase 97.1% of frames completed within 16.67 ms.'])[i]
 })
-const gameObserver=new IntersectionObserver(entries=>{
- if(!entries.some(e=>e.isIntersecting))return
- gameObserver.disconnect()
- const init=()=>import('./viewer.js?v=studio1').then(m=>m.training(t)).catch(e=>{
-  console.error(e);$('#gameHint').innerHTML='<button>'+t('Se necesita WebGL · Reintentar','WebGL required · Retry')+'</button>'
-  $('#gameHint button').onclick=init
- })
- init()
-},{rootMargin:'350px'})
-gameObserver.observe($('#training'))
 
 
 const roles={
@@ -502,7 +477,7 @@ describeActor('both')
 const lazy=new IntersectionObserver(entries=>{
  if(!entries.some(e=>e.isIntersecting))return
  lazy.disconnect()
- import('./viewer.js?v=studio1').then(m=>m.mount($('#viewer'),t,reduced,describeActor)).catch(()=>{
+ import('./viewer.js?v=studio2').then(m=>m.mount($('#viewer'),t,reduced,describeActor)).catch(()=>{
   $('#modelHint').textContent=t('El visor necesita WebGL. Puedes ver a los personajes en el tráiler.','The viewer needs WebGL. Watch the characters in the trailer instead.')
  })
 },{rootMargin:'650px'})
@@ -511,7 +486,7 @@ lazy.observe($('#viewer'))
 const foeObserver=new IntersectionObserver(entries=>{
  if(!entries.some(e=>e.isIntersecting))return
  foeObserver.disconnect()
- import('./viewer.js?v=studio1').then(m=>m.enemies($('#foeView'),t,reduced)).catch(()=>{
+ import('./viewer.js?v=studio2').then(m=>m.enemies($('#foeView'),t,reduced)).catch(()=>{
   $('#foeHint').textContent=t('No se pudo cargar el visor de enemigos. Comprueba WebGL y la conexión.','Cannot load the enemy viewer. Check WebGL and your connection.')
  })
 },{rootMargin:'430px'})
