@@ -145,6 +145,8 @@ dd{margin-top:8px;font-size:15px}
 @media(max-width:940px){#enemies .cast{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "scene" "body"}#foeAbout{margin-top:20px}.duetActions button{font-size:13px;height:44px}}
 @media(max-width:390px){.duetActions button{font-size:12px;gap:3px}.duetActions button svg{width:15px}.foeTransport button{width:34px;height:34px}}
 
+#enemies :is(.castIntro,.castBody){overflow-anchor:none}
+
 details{border-block:1px solid var(--line)}
 details+details{border-top:none}
 summary{font-size:18px;font-weight:700;line-height:1.45;list-style:none;padding-block:23px;gap:14px}
