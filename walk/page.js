@@ -11,7 +11,22 @@ if(en)$('meta[name=description]').content="A boy and his dog in a Unity 6 surviv
 const icon=n=>`<svg aria-hidden="true"><use href="#${n}"/></svg>`
 const num=n=>String(n).padStart(2,'0')
 if(['en','es'].includes(url.searchParams.get('lang')))try{localStorage.setItem('lang',document.documentElement.lang)}catch{}
-const nav=[['behind','Behind the Game'],['project',t('Proyecto','Project')],['gallery',t('Escenarios','Locations')],['maps',t('Mapas','Maps')],['model',t('Personajes','Characters')],['enemies',t('Enemigos','Enemies')],['systems',t('Sistemas','Systems')],['lab',t('Pruebas','Testing')]]
+const chapters=[
+ [t('Proyecto','Project'),'duo',[
+  ['project',t('Resumen','Overview')],['production',t('Mi aportación','My contribution')]]],
+ ['Behind the Game','signal',[
+  ['behind',t('IA en acción','AI in action')],['making','Making of'],['audioLab',t('Sonido','Sound')]]],
+ [t('Escenarios','Locations'),'park',[
+  ['gallery',t('Recorrido','Tour')],['maps',t('Mapas','Maps')],['process',t('Proceso','Process')],['hours',t('Día y noche','Day and night')],['lighting',t('Iluminación','Lighting')]]],
+ [t('Personajes','Characters'),'pet-shot',[
+  ['model','Miguel & Mateo'],['enemies',t('Enemigos','Enemies')],['fixes',t('Locomoción','Locomotion')],['materials','PBR / LOD']]],
+ [t('Sistemas','Systems'),'push',[
+  ['mechanics',t('Mecánicas','Mechanics')],['systems',t('Código C#','C# code')],['architecture',t('Arquitectura','Architecture')]]],
+ [t('Pruebas','Testing'),'tanks',[
+  ['lab',t('Recorridos','Test runs')],['sample','Unity Profiler'],['performance',t('Rendimiento','Performance')]]]
+]
+const nav=chapters.map(([name,,pages])=>[pages[0][0],name])
+const pages=chapters.flatMap(([chapter,,items],group)=>items.map(([id,label])=>({id,label,chapter,group})))
 const pics=[
 ['touch',t('El paseo','The walk'),t('En esta toma me acerco a Mateo. Bajo la cámara a su altura para que el jugador vea cómo Miguel se arrodilla y el perro levanta la cabeza.','In this shot, I approach Mateo. I lower the camera to his height to show Miguel kneeling and the dog lifting his head.')],
 ['park',t('El parque','The park'),t('La fuente sirve de referencia cuando Miguel se aleja a buscar la pelota. El jugador aprende a seguir el rastro de Mateo en un lugar donde puede equivocarse sin peligro.','The fountain gives players a landmark while looking for the ball. They learn to follow Mateo’s scent trail somewhere it is safe to make mistakes.')],
@@ -97,7 +112,7 @@ ${creditsLinks}
 <details><summary>${t('Recursos y adaptaciones','Assets and adaptations')}</summary><p>${t('El salón incluye modelos de Sketchfab y texturas de Poly Haven. Adapté UnityFurURP de hecomi para el pelo. El proyecto incorpora modelos de Tripo y código de Freeflow de Mix and Jam. Entre las fuentes de audio figuran ElevenLabs, Kenney, Mixkit y Nox_Sound.','The living room includes Sketchfab models and Poly Haven textures. I adapted hecomi’s UnityFurURP for hair. The project incorporates Tripo models and Freeflow code by Mix and Jam. Audio sources include ElevenLabs, Kenney, Mixkit and Nox_Sound.')}</p></details></article></div></section>`
 
 
-const links=`<div class="folioLinks"><a class="btn" download href="${base}folio-${en?'en':'es'}.pdf">${t('Ficha profesional','Project sheet')} · PDF ↓</a>${[['making','Making of'],['sample','Profiler'],['fixes',t('Locomoción','Locomotion')],['production',t('Mi aportación','My role')],['materials','PBR / LOD'],['hours',t('Día y noche','Day and night')],['process',t('Proceso','Process')],['lighting',t('Iluminación','Lighting')],['audioLab',t('Sonido','Sound')],['mechanics',t('Mecánicas','Mechanics')],['architecture',t('Diagramas','Diagrams')],['performance',t('Rendimiento','Performance')]].map(([id,label])=>`<a href="#${id}">${label}</a>`).join('')}</div>`
+
 const craft=`<section class="study wrap" id="lighting">
 <div class="kicker">Unity 6 · URP · ${t('Parque','Park')}</div>
 <div class="studyHead"><h2>${t('Capas de <i>luz.</i>','Layers of <i>light.</i>')}</h2>${tabs('pass',t(['Albedo','Luz','Niebla','Acabado'],['Albedo','Light','Fog','Final']))}</div>
@@ -169,11 +184,11 @@ ${control('menuButton',t('Menú','Menu'),'menu')}</div><div class="progress"></d
 <video id="forest" muted loop playsinline preload="none" poster="${base}forest.webp" aria-hidden="true"></video>
 <div class="heroInner">
 <h1><img src="${base}LastWalkTogether_Logo.png" alt="The Last Walk Together"></h1>
-<p>${t('Una historia de supervivencia y compañía.','A story of survival and companionship.')}</p>
+<p>${t('Survival horror · Unity 6 · PC','Survival horror · Unity 6 · PC')}</p>
 <img class="scrollwork" src="${base}Menu_Filigree.png" alt="">
 <div class="options">
 <button data-film="cut30">${t('Ver tráiler','Watch trailer')} · 30 s</button>
-<button data-short="movie">Making of</button>
+<a href="#project">${t('Ver proyecto','Project overview')}</a>
 <a href="#behind">Behind the Game</a>
 <a href="#model">${t('Personajes 3D','3D characters')}</a>
 <button id="openTour">${t('Modo presentación','Presentation mode')}</button>
@@ -183,15 +198,27 @@ ${control('menuButton',t('Menú','Menu'),'menu')}</div><div class="progress"></d
 </section>
 ${bt.behind}
 ${makingSection}
-<section class="wrap intro" id="project">
-<div>${mark(1,t('El proyecto','The project'))}<h2>${t('El miedo a<br><i>separarse.</i>','The fear of<br><i>being apart.</i>')}</h2></div>
-<div><p class="lead">${t('Quería que el jugador echara de menos a Mateo en cuanto dejara de verlo. Por eso el perro que te trae la pelota en el parque es también quien puede abrirte una puerta en la oscuridad.','I wanted players to miss Mateo the moment he slipped out of sight. That’s why the dog who brings you a ball in the park is also the one who can open a door for you in the dark.')}</p>
-<p>${t('Tras el abandono de su padre, Miguel huye de casa con Mateo. El paseo por el barrio se convierte en una búsqueda de refugio entre zombis, alarmas y pasillos inundados.','After his father leaves him, Miguel flees home with Mateo. A walk through the neighbourhood turns into a search for shelter among zombies, alarms and flooded corridors.')}</p></div>
-<dl>${[[t('Autor','Author'),'Juan Camilo Robles'],[t('Mi trabajo','My role'),t('Programación, arte 3D y diseño de niveles','Programming, 3D art and level design')],[t('Herramientas','Tools'),'Unity 6 · C# · URP · Blender'],[t('Plataforma','Platform'),t('PC · Teclado y mando','PC · Keyboard and gamepad')]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>
-${links}<div class="actions btCuts">${movie('walk-reel',t('Tráiler extendido','Extended trailer'))}<a class="btn" href="#behind">Behind the Game ↗</a></div><div class="films">${['play','pet'].map(id=>`<button data-film="${id}">${photo(films[id][1],'')}<span>${icon('play')}${films[id][0]}<small>${films[id][2]}</small></span></button>`).join('')}</div>
+<section id="project" class="wrap overview">
+ <div class="opening"><div>
+ <div class="kicker">Juan Camilo Robles · Unity 6 / C#</div>
+ <h2>${t('El miedo a<br><i>separarse.</i>','The fear of<br><i>being apart.</i>')}</h2>
+ <a href="#production" class="link">${t('Mi aportación y créditos','My contribution and credits')} ↗</a></div>
+ <div><p class="lead">${t('Miguel huye de casa con su perro. En el parque, Mateo te devuelve la pelota. Más tarde, al otro lado de una puerta cerrada, es el único que puede abrirte el paso.','Miguel runs away from home with his dog. In the park, Mateo brings the ball back to you. Later, on the other side of a locked door, he’s the only one who can let you through.')}</p>
+ <p>${t('Diseñé los niveles y programé en C# los sistemas de juego. En Unity trabajé la iluminación, monté los escenarios e integré las animaciones de Miguel y Mateo.','I designed the levels and wrote the gameplay systems in C#. In Unity, I built the environments, lit the scenes and integrated Miguel and Mateo’s animations.')}</p>
+ <div class="actions"><button class="btn" data-short="profile">${icon('play')} ${t('Para empresas','Recruiter reel')} · 60 s</button>
+ <a class="btn ghost" download href="${base}folio-${en?'en':'es'}.pdf">${t('Ficha','Overview')} PDF ↓</a></div></div></div>
+ <div class="chapterDeck">
+ <div class="reelWindow">
+ ${chapters.slice(1).map(([,pic],i)=>`<img src="${base}${pic}.webp" alt="" loading="lazy" class="${!i?'picked':''}">`).join('')}
+ <span class="reelStamp">Unity 6 &nbsp; / &nbsp; ${t('Captura del juego','Game capture')}</span>
+ </div>
+ <div class="directory">${chapters.slice(1).map(([name,pic,items],i)=>`<a href="#${items[0][0]}"><img loading="lazy" src="${base}${pic}.webp" alt=""><small>${num(i+2)}</small><span>${name}<b>${items.map(([,label])=>label).join(' · ')}</b></span>↗</a>`).join('')}</div>
+ </div>
+ <div class="extraFilms">${movie('walk-reel',t('Tráiler extendido','Extended trailer'))}${['play','pet'].map(id=>movie(id,films[id][0])).join('')}</div>
 </section>
+
 <section id="gallery" class="wrap">
-${mark(2,t('Diseño de niveles','Level design'))}<div class="row"><h2>${t('Del parque <i>al refugio.</i>','From park <i>to shelter.</i>')}</h2>
+${mark(3,t('Diseño de niveles','Level design'))}<div class="row"><h2>${t('Del parque <i>al refugio.</i>','From park <i>to shelter.</i>')}</h2>
 <div class="controls"><small id="count"></small>${control('prev',t('Anterior','Previous'),'arrow')}${control('next',t('Siguiente','Next'),'arrow')}</div></div>
 <div class="landscape"><button id="enlarge" aria-label="${t('Ampliar captura','Enlarge still')}"><img id="scene" alt="" loading="lazy"><i>${icon('expand')}</i></button>
 <article aria-live="polite"><small id="level"></small><h3 id="place"></h3><p id="caption"></p></article></div>
@@ -258,7 +285,7 @@ ${mark(3,t('Diseño de niveles','Level design'))}
 </div></section>
 
 <section id="enemies"><div class="wrap cast">
- <div class="castIntro">${mark(5,t('Enemigos','Enemies'))}<h2 id="foeName">${t('La <i>bestia.</i>','The <i>beast.</i>')}</h2></div>
+ <div class="castIntro">${mark(4,t('Enemigos','Enemies'))}<h2 id="foeName">${t('La <i>bestia.</i>','The <i>beast.</i>')}</h2></div>
  <div class="castStage">
   <div class="castTabs" role="group" aria-label="${t('Elegir enemigo','Choose enemy')}" hidden>
     <button data-foe="beast" aria-pressed="true">${t('Bestia del anexo','Annex beast')}</button>
@@ -294,13 +321,13 @@ ${mark(3,t('Diseño de niveles','Level design'))}
 ${labSection}
 ${anatomy}
 <section id="systems" class="wrap">
-${mark(6,t('Programación de juego','Gameplay programming'))}<h2>${t('Bajo la <i>superficie.</i>','Beneath the <i>surface.</i>')}</h2>
+${mark(5,t('Programación de juego','Gameplay programming'))}<h2>${t('Bajo la <i>superficie.</i>','Beneath the <i>surface.</i>')}</h2>
 <div class="split tech"><div id="techImage"></div><div>${tech.map(([key,title,copy,script],i)=>`<details name="tech" ${i?'':'open'}><summary><small>${num(i+1)}</small>${title}</summary><p>${copy}</p><code>${script}</code></details>`).join('')}</div></div>
 </section>
 ${diagrams}
 <section id="lab"><div class="wrap split">
-<article>${mark(7,t('Pruebas en Unity','Unity playtests'))}<h2>${t('Diez recorridos.<br><i>29 reintentos.</i>','Ten runs.<br><i>29 retries.</i>')}</h2><p>${t('En diez partidas automatizadas en Play Mode, el agente completó los diez objetivos del Refugio, desde explorar la estación hasta descansar con Mateo. En dos recorridos necesitó siete reintentos. La compuerta sigue en revisión.','Across ten automated Play Mode runs, the agent reached all ten shelter objectives, from exploring the station to resting with Mateo. Two runs needed seven retries each. The gate is still under review.')}</p>
-<p>${t('Estas pruebas comprueban que se puede terminar el nivel. Para valorar el miedo o la dificultad hacen falta jugadores.','These tests check that the level can be completed. Judging fear or difficulty takes human players.')}</p><a class="link" href="#performance">${t('Ver rendimiento','View performance')} ↓</a></article>
+<article>${mark(6,t('Pruebas en Unity','Unity playtests'))}<h2>${t('Diez recorridos.<br><i>29 reintentos.</i>','Ten runs.<br><i>29 retries.</i>')}</h2><p>${t('En diez partidas automatizadas en Play Mode, el agente completó los diez objetivos del Refugio, desde explorar la estación hasta descansar con Mateo. En dos recorridos necesitó siete reintentos. La compuerta sigue en revisión.','Across ten automated Play Mode runs, the agent reached all ten shelter objectives, from exploring the station to resting with Mateo. Two runs needed seven retries each. The gate is still under review.')}</p>
+<p>${t('Estas pruebas comprueban que se puede terminar el nivel. Para valorar el miedo o la dificultad hacen falta jugadores.','These tests check that the level can be completed. Judging fear or difficulty takes human players.')}</p><a class="link" href="#performance">${t('Ver rendimiento','View performance')} ↗</a></article>
 <div class="chart"><div class="row"><small>${t('Duración de la partida','Run time')}</small><small>16 / 12 / 2026</small></div><div id="bars"></div><output id="result"></output></div></div>
 </section>
 ${bt.report}
@@ -312,22 +339,99 @@ ${dossier}
 
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 const header=$('header')
+const menuKey=$('#menuButton')
+menuKey.innerHTML=icon('menu')+'<span>'+t('Índice','Index')+'</span>'
+menuKey.setAttribute('aria-haspopup','dialog')
+menuKey.setAttribute('aria-label',t('Índice','Index'))
+document.body.insertAdjacentHTML('beforeend',`<dialog id="book" aria-labelledby="bookName">
+ <div class="bookHead"><h3 id="bookName">${t('Índice','Index')}</h3>
+ <button aria-label="${t('Cerrar','Close')}" autofocus>${icon('close')}</button></div>
+ <div class="bookGrid">${chapters.map(([name,pic,items],i)=>`<div>
+ <a href="#${items[0][0]}"><img loading="lazy" src="${base}${pic}.webp" alt=""><span><small>${num(i+1)}</small>${name}</span></a>
+ ${items.map(([id,label])=>`<a href="#${id}">${label}</a>`).join('')}</div>`).join('')}</div>
+ <a class="link" href="#top">↑ ${t('Menú del juego','Game menu')}</a>
+ </dialog>`)
+const book=$('#book')
+menuKey.onclick=()=>{book.showModal();book.scrollTop=0;playMenu()
+ const playing=$$('main section:not([hidden]) video,main section:not([hidden]) audio').filter(v=>!v.paused&&v.id!=='forest')
+ playing.forEach(v=>v.pause())
+ book.addEventListener('close',()=>playing.forEach(v=>{if(v.offsetHeight&&!v.closest('[hidden]'))v.play().catch(()=>{})}),{once:true})}
+$('.bookHead button').onclick=()=>book.close()
+book.addEventListener('click',e=>{
+ const r=book.getBoundingClientRect()
+ if(e.target===book&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))book.close()
+})
+book.addEventListener('close',()=>playMenu())
+const stills=$$('.reelWindow img')
+$$('.directory a').forEach((a,i)=>{
+ a.onpointerenter=a.onfocus=()=>stills.forEach((img,j)=>img.classList.toggle('picked',i===j))
+})
+const main=$('main')
+main.insertAdjacentHTML('afterbegin','<div class="wrap guide"></div>')
+main.insertAdjacentHTML('beforeend','<div class="wrap leaf"></div>')
+const guide=$('.guide'),leaf=$('.leaf')
+const mainTitle=document.title
+let currentId=''
 function progress(){
  const y=scrollY,full=document.documentElement.scrollHeight-innerHeight
- header.classList.toggle('solid',y>35)
- $('.progress').style.transform='scaleX('+y/Math.max(1,full)+')'
- const active=nav.filter(([id])=>$('#'+id).getBoundingClientRect().top<=innerHeight*.35).pop()
- $$('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+active?.[0]))
+ header.classList.toggle('solid',y>35||!$('#top').offsetHeight)
+ $('.progress').style.transform='scaleX('+Math.min(1,Math.max(0,y/Math.max(1,full)))+')'
 }
-addEventListener('scroll',progress,{passive:true});progress()
-function menu(on){header.classList.toggle('open',on);$('#menuButton').setAttribute('aria-expanded',on);$('#menuButton').innerHTML=icon(on?'close':'menu')}
-$('#menuButton').onclick=()=>menu(!header.classList.contains('open'))
-$('nav').onclick=()=>menu(false)
+function renderPage(id,focus=true){
+ const idx=pages.findIndex(item=>item.id===id)
+ const home=idx<1
+ if(idx<0)id='top'
+ const {group,chapter,label}=pages[Math.max(idx,0)]
+ currentId=id
+ const active=document.getElementById(id)
+ for(const section of $$('main>section')){
+  section.hidden=home?!['top','project'].includes(section.id):section!==active
+  if(section.hidden)section.querySelectorAll('video,audio').forEach(v=>v.pause())
+ }
+ document.title=home?mainTitle:label+' · The Last Walk Together'
+ const selected=(a,on)=>{a.classList.toggle('active',on);if(on)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')}
+ $$('header nav a').forEach((a,i)=>selected(a,i===group))
+ $$('#book a').forEach(a=>selected(a,a.hash==='#'+id))
+ $$('.lang a').forEach(a=>a.hash=id)
+ guide.hidden=home
+ if(!home){
+  guide.innerHTML=`<a class="chNum" href="#project">${num(group+1)} / 06 &nbsp; ${chapter}</a><div>${chapters[group][2].map(([key,title])=>`<a href="#${key}" ${key===id?'aria-current="page"':''}>${title}</a>`).join('')}</div>`
+ }
+ const step=(item,fw)=>`<a href="#${item.id}"><small>${fw?t('Siguiente','Next'):t('Anterior','Previous')}</small>${fw?'':'← '}${item.label}${fw?' →':''}</a>`
+ leaf.hidden=home
+ leaf.innerHTML=home?'':step(pages[idx-1],false)+`<button>${icon('menu')} ${t('Índice','Index')}</button>`+step(pages[idx+1]||{id:'top',label:t('Inicio','Home')},true)
+ if(!home)leaf.querySelector('button').onclick=menuKey.onclick
+ if(focus){
+  const heading=active.querySelector('h2,h1')||active
+  heading.tabIndex=-1
+  heading.focus({preventScroll:true})
+  if(!reduced)active.animate([{opacity:.55,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:280,easing:'ease-out'})
+ }
+ window.scrollTo({top:id==='project'?active.offsetTop-header.offsetHeight:0,behavior:'instant'})
+ progress()
+}
+function navigate(id){
+ if(book.open)book.close()
+ if(location.hash!=='#'+id)history.pushState(null,'','#'+id)
+ renderPage(id)
+}
+document.addEventListener('click',e=>{
+ const a=e.target.closest('a[href^="#"]')
+ if(!a||e.defaultPrevented||e.button||e.ctrlKey||e.shiftKey||e.metaKey||e.altKey)return
+ const id=a.hash.slice(1)
+ if(id!=='top'&&!pages.some(p=>p.id===id))return
+ e.preventDefault();navigate(id)
+})
+history.scrollRestoration='manual'
+addEventListener('hashchange',()=>renderPage(location.hash.slice(1)))
+addEventListener('scroll',progress,{passive:true})
+addEventListener('resize',progress)
 $$('.lang a').forEach(a=>a.onclick=()=>{
  try{localStorage.setItem('lang',a.lang)}catch{}
- const current=$$('main section[id]').filter(section=>section.getBoundingClientRect().top<=innerHeight*.4).map(s=>[s.id]).pop()
- a.hash=current?current[0]:'top'
+ if(currentId==='top'||currentId==='project')a.hash=scrollY>innerHeight*.6?'project':'top'
 })
+renderPage(location.hash.slice(1),false)
+
 const dialog=$('#media'),frame=$('.frame')
 for(const image of $$('.plans img')){
  const title=image.closest('figure').querySelector('figcaption').textContent
@@ -382,7 +486,7 @@ $('#enlarge').onclick=()=>show(`<img src="${$('#scene').src}" alt="${$('#scene')
 dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
 dialog.onclose=()=>{frame.innerHTML=''}
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape')menu(false)
+ if(book.open)return
  if((dialog.open&&$('.frame img:not(.fullPlan)'))||(!dialog.open&&e.target.closest('#gallery'))){
   if(e.key==='ArrowRight')shot(currentPic+1)
   if(e.key==='ArrowLeft')shot(currentPic-1)
@@ -521,7 +625,6 @@ const foeObserver=new IntersectionObserver(entries=>{
 },{rootMargin:'430px'})
 foeObserver.observe($('#foeView'))
 
-if(location.hash&&document.getElementById(location.hash.slice(1)))requestAnimationFrame(()=>document.getElementById(location.hash.slice(1)).scrollIntoView({behavior:'instant'}))
 
 // Menu footage, sprites and audio from the MainMenu scene.
 const forest=$('#forest'),motion=$('#motion'),sound=$('#sound')
@@ -538,7 +641,7 @@ function fx(a){
  if(enabled){a.currentTime=0;a.play().catch(()=>{})}
 }
 function playMenu(){
- const ready=visible&&!dialog.open&&!document.hidden
+ const ready=visible&&!book.open&&!dialog.open&&!document.hidden
  if(ready&&enabled)music.play().catch(()=>{});else music.pause()
  if(ready&&animated){
   if(!forest.hasAttribute('src'))forest.src=base+'forest.mp4'
@@ -559,7 +662,7 @@ options.forEach((item,i)=>{
  item.addEventListener('click',()=>fx(select))
 })
 document.addEventListener('keydown',e=>{
- if(!visible||dialog.open||header.classList.contains('open')||e.ctrlKey||e.altKey||e.metaKey||!['ArrowDown','ArrowUp','Enter'].includes(e.key))return
+ if(!visible||book.open||dialog.open||header.classList.contains('open')||e.ctrlKey||e.altKey||e.metaKey||!['ArrowDown','ArrowUp','Enter'].includes(e.key))return
  if(!options.includes(e.target)&&document.activeElement!==document.body)return
  if(e.key==='Enter'){if(document.activeElement===document.body){e.preventDefault();options[chosen].click()}return}
  e.preventDefault();choose(chosen+(e.key==='ArrowDown'?1:-1));options[chosen].focus({preventScroll:true})
@@ -712,7 +815,7 @@ function startCut(profile=false,from=0){
   aside.querySelector('p').textContent=copy
   const visit=aside.querySelector('button')
   visit.textContent=label+' ↗'
-  visit.onclick=()=>{dialog.close();requestAnimationFrame(()=>{location.hash=target;document.getElementById(target)?.scrollIntoView()})}
+  visit.onclick=()=>{dialog.close();requestAnimationFrame(()=>{navigate(target)})}
   if(!reduced)aside.animate([{opacity:.4,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:380})
  }
  vid.ontimeupdate=sync;vid.onseeked=sync
