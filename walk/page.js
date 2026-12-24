@@ -1,3 +1,4 @@
+import {backstage} from './behind.js'
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)]
 const base='./walk/'
 const url=new URL(location.href)
@@ -10,7 +11,7 @@ if(en)$('meta[name=description]').content="A boy and his dog in a Unity 6 surviv
 const icon=n=>`<svg aria-hidden="true"><use href="#${n}"/></svg>`
 const num=n=>String(n).padStart(2,'0')
 if(['en','es'].includes(url.searchParams.get('lang')))try{localStorage.setItem('lang',document.documentElement.lang)}catch{}
-const nav=[['project',t('Proyecto','Project')],['gallery',t('Escenarios','Locations')],['maps',t('Mapas','Maps')],['model',t('Personajes','Characters')],['enemies',t('Enemigos','Enemies')],['systems',t('Sistemas','Systems')],['lab',t('Pruebas','Testing')]]
+const nav=[['behind','Behind the Game'],['project',t('Proyecto','Project')],['gallery',t('Escenarios','Locations')],['maps',t('Mapas','Maps')],['model',t('Personajes','Characters')],['enemies',t('Enemigos','Enemies')],['systems',t('Sistemas','Systems')],['lab',t('Pruebas','Testing')]]
 const pics=[
 ['touch',t('El paseo','The walk'),t('En esta toma me acerco a Mateo. Bajo la cámara a su altura para que el jugador vea cómo Miguel se arrodilla y el perro levanta la cabeza.','In this shot, I approach Mateo. I lower the camera to his height to show Miguel kneeling and the dog lifting his head.')],
 ['park',t('El parque','The park'),t('La fuente sirve de referencia cuando Miguel se aleja a buscar la pelota. El jugador aprende a seguir el rastro de Mateo en un lugar donde puede equivocarse sin peligro.','The fountain gives players a landmark while looking for the ball. They learn to follow Mateo’s scent trail somewhere it is safe to make mistakes.')],
@@ -34,6 +35,7 @@ const tech=[
 ['grid',t('Inspección y controles','Inspection and controls'),t('Al abrir el cuadro eléctrico bloqueo el movimiento de Miguel. El mapa de acciones de inspección recibe la entrada y, al cerrar, se recupera el mapa anterior. Así, mover el cursor no desplaza al personaje.','When the switchboard opens, I lock Miguel’s movement. An inspection action map takes input and the previous map returns on exit. Moving the cursor leaves the character in place.'),'InputMapRouter · PlayerMovement · AnnexGeneratorPowerPuzzle',t('Interfaz de Unity','Unity interface')]
 ]
 const films={
+ 'cut30':[t('Tráiler cinematográfico','Cinematic trailer'),'cover30','00:30'],
  'walk-reel':[t('Tráiler · Escenas en Unity','Trailer · Unity scenes'),'duo','00:42'],
  'play':[t('La bestia · Patrulla en el Anexo','The beast · Annex patrol'),'patrol','00:15'],
  'search':[t('Ciclo de marcha · Vista lateral','Walk cycle · Side view'),'search','00:08'],
@@ -57,6 +59,7 @@ const chapters60=[
  [54.5,'Juan Camilo Robles',t('Miguel y Mateo','Miguel and Mateo'),t('Programación de gameplay, diseño de niveles y puesta en escena en Unity. El proyecto sigue en desarrollo para PC.','Gameplay programming, level design and staging in Unity. The game is in development for PC.'),'production',t('Ver responsabilidades','View responsibilities')]
 ]
 if(en)chapters60[5][1]='Unity · AI'
+const bt=backstage(t,base,icon)
 const makingSection=`<section class="study wrap" id="making">
 <div class="studyHead"><div><div class="kicker">Making of &nbsp; / &nbsp; 01:00</div><h2>${t('De la malla al <i>juego.</i>','From mesh to <i>game.</i>')}</h2></div>
 <button class="btn" data-short="profile">${t('Para empresas','Recruiter view')} · 60 s ${icon('play')}</button></div>
@@ -94,11 +97,12 @@ ${creditsLinks}
 <details><summary>${t('Recursos y adaptaciones','Assets and adaptations')}</summary><p>${t('El salón incluye modelos de Sketchfab y texturas de Poly Haven. Adapté UnityFurURP de hecomi para el pelo. El proyecto incorpora modelos de Tripo y código de Freeflow de Mix and Jam. Entre las fuentes de audio figuran ElevenLabs, Kenney, Mixkit y Nox_Sound.','The living room includes Sketchfab models and Poly Haven textures. I adapted hecomi’s UnityFurURP for hair. The project incorporates Tripo models and Freeflow code by Mix and Jam. Audio sources include ElevenLabs, Kenney, Mixkit and Nox_Sound.')}</p></details></article></div></section>`
 
 
-const links=`<div class="folioLinks"><a class="btn" download href="${base}folio-${en?'en':'es'}.pdf">${t('Ficha profesional','Project sheet')} · PDF ↓</a>${[['making','Making of'],['production',t('Mi aportación','My role')],['materials','PBR / LOD'],['hours',t('Día y noche','Day and night')],['process',t('Proceso','Process')],['lighting',t('Iluminación','Lighting')],['audioLab',t('Sonido','Sound')],['mechanics',t('Mecánicas','Mechanics')],['architecture',t('Diagramas','Diagrams')],['performance',t('Rendimiento','Performance')]].map(([id,label])=>`<a href="#${id}">${label}</a>`).join('')}</div>`
+const links=`<div class="folioLinks"><a class="btn" download href="${base}folio-${en?'en':'es'}.pdf">${t('Ficha profesional','Project sheet')} · PDF ↓</a>${[['making','Making of'],['sample','Profiler'],['fixes',t('Locomoción','Locomotion')],['production',t('Mi aportación','My role')],['materials','PBR / LOD'],['hours',t('Día y noche','Day and night')],['process',t('Proceso','Process')],['lighting',t('Iluminación','Lighting')],['audioLab',t('Sonido','Sound')],['mechanics',t('Mecánicas','Mechanics')],['architecture',t('Diagramas','Diagrams')],['performance',t('Rendimiento','Performance')]].map(([id,label])=>`<a href="#${id}">${label}</a>`).join('')}</div>`
 const craft=`<section class="study wrap" id="lighting">
 <div class="kicker">Unity 6 · URP · ${t('Parque','Park')}</div>
 <div class="studyHead"><h2>${t('Capas de <i>luz.</i>','Layers of <i>light.</i>')}</h2>${tabs('pass',t(['Albedo','Luz','Niebla','Acabado'],['Albedo','Light','Fog','Final']))}</div>
-<div class="passView">${photo('pass3',t('Fuente del parque','Park fountain'))}<button id="compareLight"></button></div>
+<div class="passView">${photo('pass3',t('Fuente del parque','Park fountain'))}<img class="btBefore" loading="lazy" src="${base}pass0.webp" alt=""><i class="btLine"></i><input id="btLight" aria-label="${t('Comparar iluminación','Compare lighting')}" type="range" min="0" max="100" value="45"><button id="compareLight"></button></div>
+<div class="btLabels"><span id="btBeforeLabel"></span><span id="btAfterLabel"></span></div>
 <p id="passCopy" aria-live="polite"></p></section>
 <section class="study wrap" id="audioLab"><div class="kicker">${t('Diseño sonoro','Sound design')}</div>
 <h2>${t('Escuchar el <i>refugio.</i>','Inside the <i>soundscape.</i>')}</h2>
@@ -110,24 +114,25 @@ const diagrams=`<section id="architecture" class="study wrap"><div class="kicker
 <div class="studyHead"><h2>${t('De la señal a la <i>respuesta.</i>','From signal to <i>response.</i>')}</h2>${tabs('flow',[t('IA','AI'),'Animator','Cinemachine','C#',t('Circuito','Circuit')])}</div>
 <ol id="pipeline"></ol><p id="flowText"></p><code id="flowCode"></code></section>`
 const milestones=`<div class="milestones">${[
-[t('01 / Volumen','01 / Blockout'),t('Trazar el recorrido','Plan the route'),'study-block',t('El anillo de la estación conecta las pasarelas alrededor del agua.','The station loop joins the walkways around the water.')],
+[t('01 / Primer prototipo','01 / First prototype'),t('Trazar el recorrido','Plan the route'),'study-block',t('El anillo de la estación conecta las pasarelas alrededor del agua.','The station loop joins the walkways around the water.')],
 [t('02 / Prueba aislada','02 / Isolated test'),t('Comprobar el gesto','Test the motion'),'study-seat',t('El banco gris permite revisar el contacto al sentarse sin el decorado del parque.','A grey bench isolates seated contact from the surrounding park scenery.')],
-[t('03 / Escena en Unity','03 / Unity scene'),t('Dirigir la mirada','Guide the eye'),'pit',t('La barandilla amarilla dibuja la ruta entre las tuberías y el vapor.','A yellow railing traces the route through pipes and steam.')]
+[t('03 / Nivel actual','03 / Current level'),t('Dirigir la mirada','Guide the eye'),'pit',t('La barandilla amarilla dibuja la ruta entre las tuberías y el vapor.','A yellow railing traces the route through pipes and steam.')]
 ].map(([n,h,key,p])=>`<article>${photo(key,h)}<small>${n}</small><h3>${h}</h3><p>${p}</p></article>`).join('')}</div>`
 
 
 const studies=[
+ ['valve-before','valve-after',t('Válvula','Valve'),t('Leer el caudal','Reading the flow'),t('En el primer montaje, A +2 aparecía sobre una placa oscura. Añadí un marco, un nombre y una escala junto a la rueda. Así se puede identificar la entrada antes de girar la válvula.','The first version showed A +2 on a dark plate. I added a frame, a label and a scale beside the wheel so players could identify the inlet before turning the valve.')],
  ['study-block','pit',t('Estación','Station'),t('El foso de bombeo','The pumping pit'),t('En el bloque inicial ya se lee el anillo alrededor del agua. En el juego, la barandilla amarilla recorta ese recorrido entre vapor y tuberías.','The first blockout already defines a ring around the water. In the game, a yellow railing traces that same path through steam and pipes.')],
- ['study-seat','study-bench',t('Banco','Bench'),t('Sentarse juntos','Taking a seat'),t('En el laboratorio compruebo la altura del asiento y el giro de los dos personajes. En el parque, la cámara baja y deja a Mateo en primer plano.','The test scene isolates seat height and the way both characters turn. In the park, a lower camera brings Mateo into the foreground.')],
+ ['study-seat','seat-now',t('Banco','Bench'),t('Sentarse juntos','Taking a seat'),t('En el laboratorio compruebo la altura del asiento y el giro de los dos personajes. En el parque, la cámara baja y deja a Mateo en primer plano.','The test scene isolates seat height and the way both characters turn. In the park, a lower camera brings Mateo into the foreground.')],
  ['study-duct','gap',t('Verja','Gate'),t('Una puerta para dos','A gate for two'),t('La prueba gris aísla la orden y la apertura. En el parque, la malla de la verja permite ver cómo Mateo alcanza el otro lado.','The greybox isolates the command and the opening mechanism. In the park, the fence mesh lets you follow Mateo to the other side.')],
  ['study-locker','hide',t('Taquilla','Locker'),t('Mirar por la rendija','Looking through the slit'),t('Las franjas del prototipo limitan el campo de visión. En el anexo, el metal, la oscuridad y el movimiento de la bestia convierten ese límite en una decisión.','The prototype uses slats to restrict the view. In the annex, metal, darkness and the movement of the beast turn that restriction into a decision.')]
 ]
 const choices=(attr,names)=>`<div class="switches" role="group">${names.map((n,i)=>`<button data-${attr}="${i}" aria-pressed="${!i}">${n}</button>`).join('')}</div>`
 const compare=`<section class="wrap study" id="process">
  <div class="kicker">${t('Desarrollo visual','Visual development')}</div>
- <div class="studyHead"><h2>${t('Del gris <i>al juego.</i>','From greybox <i>to game.</i>')}</h2>${choices('study',studies.map(s=>s[2]))}</div>
+ <div class="studyHead"><h2>${t('Del prototipo <i>al juego.</i>','From prototype <i>to game.</i>')}</h2>${choices('study',studies.map(s=>s[2]))}</div>
  <div class="compareGrid">
- <div id="wipe"><img alt="" loading="lazy"><img alt="" loading="lazy"><span>${t('Prototipo','Prototype')}</span><span>${t('En Unity','In Unity')}</span><i aria-hidden="true"></i>
+ <div id="wipe"><img alt="" loading="lazy"><img alt="" loading="lazy"><span>${t('Antes','Before')}</span><span>${t('Después','After')}</span><i aria-hidden="true"></i>
  <input id="reveal" type="range" min="0" max="100" value="47" aria-label="${t('Comparar prototipo y acabado','Compare prototype and finished art')}"></div>
  <article aria-live="polite"><small id="studySource"></small><h3 id="studyTitle"></h3><p id="studyCopy"></p><small class="tip">${t('Arrastra la línea para comparar','Drag the divider to compare')}</small></article>
  </div>${milestones}</section>`
@@ -137,7 +142,7 @@ const detection=`<div class="wrap study detection"><details id="aiRules"><summar
  <p>${t('En Unity, el oído comprueba la longitud del camino alrededor de obstáculos. Tras perder de vista a Miguel, la bestia busca su última posición.','In Unity, hearing checks the length of the path around obstacles. On losing sight of Miguel, the beast searches his last known position.')}</p></div>
  <div><h3>${t('El zombi','The zombie')}</h3><p>${t('El zombi comprueba la distancia, el ángulo frontal y los obstáculos entre sus ojos y Miguel. En el anexo, una orden a Mateo desvía su atención y deja libre la espalda durante unos segundos.','The zombie checks distance, its forward angle and obstacles between its eyes and Miguel. In the annex, a command to Mateo draws its attention away, exposing its back for a few seconds.')}</p></div></div></details></div>`
 const performanceBlock=`<section class="wrap study" id="performance">
- <div class="kicker">${t('Rendimiento · Entrada del tutorial','Performance · Tutorial entrance')}</div>
+ <div class="kicker">${t('Prueba anterior · Entrada del tutorial','Earlier test · Tutorial entrance')}</div>
  <div class="studyHead"><h2>${t('El coste de <i>cada fotograma.</i>','The cost of <i>each frame.</i>')}</h2></div>
  <div class="metricsGrid"><div>
  ${choices('metric',['FPS','Draw calls',t('Triángulos','Triangles'),t('Tiempo P95','P95 time')])}
@@ -167,22 +172,23 @@ ${control('menuButton',t('Menú','Menu'),'menu')}</div><div class="progress"></d
 <p>${t('Una historia de supervivencia y compañía.','A story of survival and companionship.')}</p>
 <img class="scrollwork" src="${base}Menu_Filigree.png" alt="">
 <div class="options">
-<button data-film="walk-reel">${t('Ver tráiler','Watch trailer')}</button>
+<button data-film="cut30">${t('Ver tráiler','Watch trailer')} · 30 s</button>
 <button data-short="movie">Making of</button>
-<button data-short="profile">${t('Para empresas','Recruiter view')}</button>
+<a href="#behind">Behind the Game</a>
 <a href="#model">${t('Personajes 3D','3D characters')}</a>
 <button id="openTour">${t('Modo presentación','Presentation mode')}</button>
 </div></div>
 <div class="heroFoot"><span><kbd>↑</kbd> <kbd>↓</kbd> ${t('Navegar','Navigate')} &nbsp;&nbsp; <kbd>Enter</kbd> ${t('Seleccionar','Select')}</span>
 <div class="controls"><button id="sound" aria-pressed="false"><i>♪</i> ${t('Sonido','Sound')}</button><button id="motion"></button></div></div>
 </section>
+${bt.behind}
 ${makingSection}
 <section class="wrap intro" id="project">
 <div>${mark(1,t('El proyecto','The project'))}<h2>${t('El miedo a<br><i>separarse.</i>','The fear of<br><i>being apart.</i>')}</h2></div>
 <div><p class="lead">${t('Quería que el jugador echara de menos a Mateo en cuanto dejara de verlo. Por eso el perro que te trae la pelota en el parque es también quien puede abrirte una puerta en la oscuridad.','I wanted players to miss Mateo the moment he slipped out of sight. That’s why the dog who brings you a ball in the park is also the one who can open a door for you in the dark.')}</p>
 <p>${t('Tras el abandono de su padre, Miguel huye de casa con Mateo. El paseo por el barrio se convierte en una búsqueda de refugio entre zombis, alarmas y pasillos inundados.','After his father leaves him, Miguel flees home with Mateo. A walk through the neighbourhood turns into a search for shelter among zombies, alarms and flooded corridors.')}</p></div>
 <dl>${[[t('Autor','Author'),'Juan Camilo Robles'],[t('Mi trabajo','My role'),t('Programación, arte 3D y diseño de niveles','Programming, 3D art and level design')],[t('Herramientas','Tools'),'Unity 6 · C# · URP · Blender'],[t('Plataforma','Platform'),t('PC · Teclado y mando','PC · Keyboard and gamepad')]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>
-${links}<div class="films">${['play','pet'].map(id=>`<button data-film="${id}">${photo(films[id][1],'')}<span>${icon('play')}${films[id][0]}<small>${films[id][2]}</small></span></button>`).join('')}</div>
+${links}<div class="actions btCuts">${movie('walk-reel',t('Tráiler extendido','Extended trailer'))}<a class="btn" href="#behind">Behind the Game ↗</a></div><div class="films">${['play','pet'].map(id=>`<button data-film="${id}">${photo(films[id][1],'')}<span>${icon('play')}${films[id][0]}<small>${films[id][2]}</small></span></button>`).join('')}</div>
 </section>
 <section id="gallery" class="wrap">
 ${mark(2,t('Diseño de niveles','Level design'))}<div class="row"><h2>${t('Del parque <i>al refugio.</i>','From park <i>to shelter.</i>')}</h2>
@@ -192,6 +198,7 @@ ${mark(2,t('Diseño de niveles','Level design'))}<div class="row"><h2>${t('Del p
 <div class="thumbs">${pics.map(([key,title],i)=>`<button data-index="${i}" aria-label="${title}">${photo(key,'')}<small>${num(i+1)}</small></button>`).join('')}</div>
 </section>
 ${compare}
+${bt.fixes}
 ${hoursSection}
 ${craft}
 <section id="maps" aria-labelledby="mapsTitle"><div class="wrap">
@@ -296,6 +303,7 @@ ${diagrams}
 <p>${t('Estas pruebas comprueban que se puede terminar el nivel. Para valorar el miedo o la dificultad hacen falta jugadores.','These tests check that the level can be completed. Judging fear or difficulty takes human players.')}</p><a class="link" href="#performance">${t('Ver rendimiento','View performance')} ↓</a></article>
 <div class="chart"><div class="row"><small>${t('Duración de la partida','Run time')}</small><small>16 / 12 / 2026</small></div><div id="bars"></div><output id="result"></output></div></div>
 </section>
+${bt.report}
 ${performanceBlock}
 ${dossier}
 </main>
@@ -454,9 +462,9 @@ divider.oninput=()=>{
 }
 switchButtons('study',i=>{
  const [before,after,label,title,desc]=studies[i]
- $$('#wipe img').forEach((img,j)=>{img.src=base+(j?after:before)+'.webp';img.alt=label+' · '+(j?t('Juego','Game'):t('Prototipo','Prototype'))})
+ $$('#wipe img').forEach((img,j)=>{img.src=base+(j?after:before)+'.webp';img.alt=label+' · '+(j?t('Después','After'):t('Antes','Before'))})
  $('#studyTitle').textContent=title;$('#studyCopy').textContent=desc
- $('#studySource').textContent=i?t('Laboratorio gris / Escena final','Greybox lab / Final scene'):t('Planta inicial / Vista en juego','Early floor plan / Gameplay')
+ $('#studySource').textContent=i===0?t('Revisión de materiales · Unity','Material revision · Unity'):i!==1?t('Laboratorio gris / Escena final','Greybox lab / Final scene'):t('Planta inicial / Vista en juego','Early floor plan / Gameplay')
  divider.value=47;divider.oninput()
 })
 const tests=[[64.81,2324,3763436,17.48],[71.52,1177,2201190,15.77],[42.75,2357,3718991,19.1]]
@@ -566,12 +574,17 @@ playMenu()
 
 const waves=[[0, 1, 5, 6, 5, 9, 10, 10, 12, 14, 12, 15, 15, 13, 15, 16, 16, 16, 17, 17, 17, 17, 18, 17, 18, 18, 17, 18, 16, 18, 15, 21, 21, 17, 19, 18, 22, 19, 21, 18, 17, 17, 20, 19, 17, 16, 14, 15, 15, 18, 16, 17, 20, 18, 17, 20, 18, 20, 15, 16, 15, 16, 18, 15, 14, 18, 16, 19, 18, 19, 19, 17, 17, 38, 37, 37, 35, 35, 28, 26, 30, 28, 36, 36, 34, 31, 31, 36, 34, 38, 36, 37, 29, 29, 28, 30, 37, 35, 38, 38, 31, 32, 34, 33, 34, 34, 33, 27, 28, 25, 40, 35, 33, 32, 24, 23, 22, 17, 14, 10], [27, 27, 30, 32, 34, 36, 33, 31, 35, 37, 33, 33, 35, 32, 35, 37, 32, 31, 39, 37, 40, 35, 33, 36, 35, 33, 37, 38, 32, 36, 32, 30, 33, 34, 34, 33, 31, 36, 30, 30, 36, 30, 30, 37, 30, 32, 34, 30, 31, 37, 35, 30, 36, 32, 32, 35, 36, 32, 36, 35, 34, 33, 32, 30, 33, 33, 34, 31, 29, 29, 32, 33, 31, 30, 29, 28, 29, 34, 26, 27, 30, 28, 28, 31, 27, 29, 31, 29, 28, 33, 30, 31, 27, 31, 29, 30, 28, 31, 31, 30, 31, 30, 30, 28, 28, 31, 29, 32, 31, 30, 31, 26, 28, 28, 32, 30, 32, 31, 26, 26], [16, 14, 14, 16, 15, 23, 22, 24, 19, 18, 25, 16, 14, 16, 15, 19, 20, 37, 21, 15, 19, 14, 13, 13, 14, 14, 15, 17, 21, 22, 22, 18, 17, 12, 14, 12, 15, 14, 16, 37, 24, 28, 15, 16, 14, 14, 14, 15, 23, 29, 40, 24, 17, 14, 11, 13, 14, 18, 16, 25, 29, 15, 14, 17, 15, 16, 13, 13, 14, 23, 39, 24, 16, 22, 17, 15, 14, 13, 13, 14, 17, 22, 20, 16, 15, 15, 14, 13, 13, 13, 13, 14, 21, 32, 17, 18, 21, 14, 16, 18, 19, 18, 16, 19, 38, 21, 15, 18, 20, 15, 16, 15, 15, 15, 15, 21, 20, 18, 21, 24], [25, 25, 25, 23, 26, 27, 26, 36, 27, 25, 17, 27, 27, 30, 30, 39, 34, 37, 34, 25, 25, 26, 27, 31, 37, 29, 33, 36, 38, 35, 27, 18, 26, 28, 40, 35, 24, 21, 19, 19, 18, 15, 18, 17, 15, 19, 18, 16, 18, 17, 12, 13, 15, 20, 22, 26, 22, 20, 23, 27, 29, 30, 29, 23, 26, 19, 18, 23, 22, 21, 18, 10, 12, 13, 15, 31, 32, 16, 15, 14, 19, 18, 18, 19, 18, 20, 21, 20, 20, 18, 16, 17, 16, 15, 16, 14, 15, 13, 11, 11, 11, 8, 6, 6, 4, 3, 2, 1, 1, 1, 0, 0, 1, 1, 1, 0, 1, 1, 1, 1], [23, 17, 23, 22, 23, 18, 15, 11, 13, 40, 37, 27, 25, 18, 18, 28, 35, 24, 21, 16, 15, 12, 11, 12, 11, 9, 18, 28, 24, 21, 19, 22, 26, 14, 17, 11, 12, 11, 14, 13, 10, 9, 11, 7, 7, 8, 9, 17, 32, 24, 21, 16, 13, 19, 24, 24, 21, 17, 11, 9, 8, 11, 9, 7, 7, 9, 8, 6, 6, 8, 6, 7, 7, 6, 6, 6, 5, 5, 5, 5, 4, 4, 4, 3, 2, 2, 1, 2, 2, 2, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 0, 0, 0, 1]]
 const passImage=$('.passView img'),compareLight=$('#compareLight')
-let passIndex=3,other=false
+let passIndex=3
 function refreshLight(){
- const i=other?(passIndex===3?0:3):passIndex
+ const i=passIndex, ref=i===0?3:0
+ const names=t(['Albedo','Luz','Niebla','Acabado'],['Albedo','Light','Fog','Final'])
  passImage.src=base+'pass'+i+'.webp'
- compareLight.textContent=other?t('Volver','Back'):passIndex===3?t('Comparar con albedo','Compare with albedo'):t('Comparar con acabado','Compare with final')
- compareLight.setAttribute('aria-pressed',String(other))
+ $('.btBefore').src=base+'pass'+ref+'.webp'
+ $('#btBeforeLabel').textContent=names[ref]
+ $('#btAfterLabel').textContent=names[i]
+ compareLight.textContent=t('Ver capa completa','View full pass')
+ $('#btLight').value=45
+ $('.passView').style.setProperty('--pos','45%')
  $('#passCopy').textContent=t([
  'Albedo · Vista de diagnóstico de URP sin sombreado. El agua y las partículas se ven blancas en este pase.',
  'Iluminación · Las sombras de los árboles encuadran el camino de tierra y la fuente.',
@@ -582,8 +595,11 @@ function refreshLight(){
  'Fog · Lower background contrast separates the trees from the fence.',
  'Final · Post-processing restores foreground contrast while preserving the depth of the fog.'])[i]
 }
-switchButtons('pass',i=>{passIndex=i;other=false;refreshLight()})
-compareLight.onclick=()=>{other=!other;refreshLight()}
+switchButtons('pass',i=>{passIndex=i;refreshLight()})
+compareLight.onclick=()=>{
+ const el=$('#btLight')
+ el.value=+el.value?0:45;el.oninput()
+}
 const deck=$('#audioLab audio'),scope=$('.trackStill canvas'),pen=scope.getContext('2d')
 let channel=-1
 function waveform(){
@@ -752,3 +768,5 @@ if(!reduced){
  addEventListener('scroll',scrollDepth,{passive:true})
  motion.addEventListener('click',scrollDepth)
 }
+
+bt.mount()

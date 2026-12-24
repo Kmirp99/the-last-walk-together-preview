@@ -581,3 +581,128 @@ body:has(.studioFull){overflow:hidden}
 .gaits{flex-wrap:wrap}
 .gaits button{flex:1 0 auto;padding-inline:9px}
 @media(max-width:540px){.gaits button{flex-basis:30%}}
+
+
+/* Behind the Game */
+#behind{padding-top:clamp(56px,6vw,108px)}
+#behind .studyHead{margin-bottom:24px}
+.monitor{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(310px,1fr);background:#0d1616;border:1px solid var(--line);align-items:center}
+.btStage{isolation:isolate;position:relative;background:#070b0b}
+.btStage video{aspect-ratio:16/9;width:100%;display:block}
+.btScreen{position:absolute;inset:0;display:grid;place-items:center}
+.btScreen span{display:grid;place-items:center;width:68px;height:68px;border:1px solid #ffcb82;border-radius:50%;background:#080e0f99;color:var(--gold);transition:transform .23s}
+.btScreen:hover span{transform:scale(1.09)}
+.btScreen svg{width:26px;height:26px}
+.rolling .btScreen span,.monitor.inspecting .btScreen span{opacity:0}
+.btTag{position:absolute;left:16px;top:16px;background:#050b0be0;padding:9px 13px;font:11px Plex,monospace;text-transform:uppercase;letter-spacing:.08em;pointer-events:none}
+.btTag b{color:var(--gold);margin-right:5px}
+.btPanel{min-width:0;padding:clamp(16px,1.9vw,32px);align-self:stretch;display:flex;flex-direction:column;justify-content:center;border-left:1px solid var(--line)}
+.btPanel small,.btFigures small,#btStats,.btReport small,.btSplit,.btStops small{font:12px/1.45 Plex,monospace;text-transform:uppercase;letter-spacing:.055em}
+#radar{display:block;width:100%;height:clamp(95px,9vw,142px);margin:9px 0}
+.btKey,.btDeck,.btStops,.btSplit{display:flex;align-items:center}
+.btKey{gap:14px;flex-wrap:wrap;font-size:12px}
+.btKey span:first-child{color:var(--gold)}.btKey span:last-child{color:#84ded6}
+.btPanel dl{display:grid;grid-template-columns:1fr;gap:4px;padding:14px 0 10px;margin:0}
+.btPanel dl div{display:flex;gap:12px;justify-content:space-between;font-size:14px}
+.btPanel dt{color:#bbccc8;text-transform:none;font:inherit;letter-spacing:normal}
+.btPanel dd{color:var(--fg);font:14px/1.5 Plex,monospace}
+.btMeter{height:5px;background:#ffffff20}
+.btMeter i{display:block;background:var(--gold);height:100%}
+.btMeter.mix{background:#84ded6;height:9px}
+.btChain{margin:24px 0 14px;display:flex;justify-content:space-between;align-items:center;font:26px Georgia,serif}
+.btChain b{font-weight:400;color:var(--gold)}.btChain b:last-child{color:#84ded6}
+#btCopy{font-size:clamp(14px,1.05vw,16px);line-height:1.55;margin-top:16px;min-height:6.2em}
+.monitor[data-view="0"]{display:block;max-width:1000px;margin:auto}
+.monitor[data-view="0"] :is(.btPanel,.btTag){display:none}
+.btDeck{border:1px solid var(--line);border-top:0;padding:12px 15px;gap:10px;justify-content:space-between}
+.btDeck button,.btDeck select{font:14px Plex,monospace;width:40px;height:40px;border:1px solid var(--line);border-radius:50%;background:var(--bg);color:var(--fg)}
+.btDeck button:hover,.btDeck select:hover{border-color:var(--gold)}
+.btDeck #btPlay{background:var(--gold);color:#110f06}
+.btDeck select{border-radius:8px;width:auto;padding-inline:8px}
+#btSeek,#btSample{accent-color:var(--gold);cursor:pointer;min-width:0;margin:0;height:32px;flex:1}
+#btTime{font:13px Plex,monospace;text-align:center;min-width:146px;color:var(--gold)}
+.btStops{gap:8px;align-items:stretch;margin-top:22px}
+.btStops button{flex:1;text-align:left;padding:14px 12px 2px 0;border-top:2px solid var(--line);font-size:16px;font-weight:650}
+.btStops small{display:block;margin-bottom:5px}
+.btStops [aria-current=true],.btStops button:hover{border-color:var(--gold);color:var(--gold)}
+#behind details p,#sample details p{max-width:86ch}
+.btReport,.btText,.btFigures,.btSplit{display:grid;grid-template-columns:1fr 1fr;gap:3vw}
+.btReport{grid-template-columns: .9fr 1.24fr;align-items:center}
+.btReport>div{min-width:0}
+.btReport img{display:block;width:100%;margin-bottom:12px}
+.btFigures{grid-template-columns:repeat(4,1fr);gap:10px}
+.btFigures strong{display:block;font:normal clamp(21px,1.9vw,31px)/1.4 Georgia,serif;letter-spacing:-.03em;white-space:nowrap;margin-top:6px}
+.btGraph{margin:22px 0 8px;display:grid;background:linear-gradient(180deg,#0d1818,transparent);border-top:1px solid var(--line)}
+.btGraph svg{width:100%;height:140px;display:block}
+#btStats{display:block;line-height:1.85;color:var(--muted)}
+#btPair{display:block;width:100%;aspect-ratio:1504/422}
+.btText{margin-top:24px}
+.btSplit{padding:10px 0;gap:0;color:var(--gold)}
+.btSplit span:last-child{padding-left:12px;color:#84ded6}
+#btSprint,#btJump{display:block;margin-top:12px;color:var(--gold)}
+#lighting .passView{--pos:45%;overflow:hidden}
+.passView .btBefore{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--pos)) 0 0)}
+.btLine{position:absolute;inset:0 auto 0 var(--pos);border-left:2px solid var(--gold);pointer-events:none}
+.btLine:after{content:"↔";position:absolute;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:var(--gold);color:#15110c;padding:7px 12px;font-style:normal}
+#btLight{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:ew-resize}
+.passView:focus-within{outline:2px solid var(--gold);outline-offset:3px}
+#lighting .passView button{z-index:1}
+.btLabels{display:flex;justify-content:space-between;font:12px Plex,monospace;color:var(--gold);margin:12px 0}
+#process .milestones article{position:relative;border-top:1px solid var(--line);padding-top:20px}
+#process .milestones article:before{content:"";position:absolute;top:-4px;left:0;background:var(--gold);width:7px;height:7px;transform:rotate(45deg)}
+@media(max-width:1020px){
+.monitor,.btReport{grid-template-columns:1fr}
+.btPanel{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:center;border:0;border-top:1px solid var(--line)}
+#btCopy{margin:0}
+.btReport img{max-height:320px;object-fit:contain;object-position:left}
+}
+@media(max-width:650px){
+.btPanel,.btText{grid-template-columns:1fr;gap:14px}
+#btCopy{min-height:4.7em}
+.btDeck{gap:6px;flex-wrap:wrap;padding:9px}
+.btDeck button,.btDeck select{width:36px;height:36px;font-size:12px}
+.btDeck select{width:72px;padding-inline:4px}
+#btTime{font-size:11px;min-width:0}
+#btSeek{flex-basis:100%;order:6}
+.btStops{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 7px}
+.btStops button{font-size:13px;padding:8px 0}
+.btStops small,.btTag,.btSplit{font-size:10px;letter-spacing:0}
+.btTag{left:8px;top:8px}
+.btScreen span{width:46px;height:46px}
+.btFigures{grid-template-columns:1fr 1fr}
+#btPair{min-height:152px;background:#050707}
+.btSplit{font-size:11px}
+.btReport{gap:20px}
+#lighting .passView button{font-size:12px;padding:6px 12px}
+}
+
+.btPanel dl{border:0}.btPanel dd{margin:0}.btPanel dl div{align-items:center}#radar{background:none;border:0}
+
+#btPair{object-fit:contain}
+#behind .btIntro{max-width:76ch;margin:-3px 0 24px}
+@media(max-width:650px){
+ #behind{display:flex;flex-direction:column}
+ #behind .monitor{display:contents}
+ .btStage{order:1}
+ .btDeck{order:2;display:grid;grid-template-columns:34px 34px 34px 1fr 65px;gap:4px;padding:8px 4px;background:#0d1616}
+ .btDeck select,.btDeck button{width:100%}
+ #btTime{font-size:10px}
+ #btSeek{grid-column:1/-1;width:100%}
+ .btPanel{order:3;background:#0d1616;border:1px solid var(--line);border-top:0;padding:13px 15px}
+ .btStops{order:4;grid-template-columns:repeat(3,1fr)}
+ #behind details{order:5}
+ #perception{display:grid;grid-template-columns:1fr 1fr;gap:5px 13px}
+ #perception[hidden],.monitor[data-view="0"] .btPanel{display:none}
+ #perception small,.btKey{grid-column:1/-1}
+ #perception .btKey{grid-row:3;gap:12px}
+ #perception .btMeter{grid-column:1/-1}
+ #perception dl{grid-column:2;grid-row:2;align-self:center;padding:0}
+ #perception dl div,#perception dd{font-size:11px;gap:3px}
+ #radar{height:80px;margin:0}
+ #btCopy{min-height:0;font-size:13px}
+ #btPair{min-height:0}
+ .btIntro{font-size:14px}
+}
+@media(max-width:355px){.btDeck{grid-template-columns:28px 28px 28px 1fr 56px}.btDeck button,.btDeck select{font-size:11px}#btTime{font-size:9px}}
+
+.btCuts{grid-column:1/-1}
