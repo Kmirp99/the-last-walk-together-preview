@@ -577,3 +577,7 @@ body:has(.studioFull){overflow:hidden}
 .patrolCuts .btn:last-child{background:transparent;color:#f6eed9;border:1px solid #ffc06d75}
 .patrolCuts .btn:last-child:is(:hover,:focus-visible){background:#ffc06d17;color:#ffc06d}
 @media(max-width:480px){.patrolCuts .btn{width:100%;justify-content:center}}
+
+.gaits{flex-wrap:wrap}
+.gaits button{flex:1 0 auto;padding-inline:9px}
+@media(max-width:540px){.gaits button{flex-basis:30%}}
