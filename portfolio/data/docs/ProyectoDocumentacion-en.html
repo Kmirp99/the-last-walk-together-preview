@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NavMesh AI · Camilo Robles</title>
+<style>
+
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+    color: #1a1a2e;
+    background: #f7f8fc;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  /* ──────────── PORTADA ──────────── */
+  .cover {
+    background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+    color: #fff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 60px 40px;
+    page-break-after: always;
+  }
+  .cover .badge {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 20px;
+    padding: 6px 18px;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+  .cover h1 {
+    font-size: 42px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    line-height: 1.2;
+  }
+  .cover h1 span { color: #a78bfa; }
+  .cover .subtitle {
+    font-size: 16px;
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 40px;
+  }
+  .cover .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    max-width: 600px;
+    margin-top: 20px;
+  }
+  .cover .meta-card {
+    background: rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .cover .meta-card .label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: rgba(255,255,255,0.5); }
+  .cover .meta-card .value { font-size: 14px; font-weight: 600; margin-top: 4px; }
+
+  /* ──────────── CUERPO ──────────── */
+  .page {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 50px 60px;
+  }
+
+  /* Encabezados de sección */
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 40px 0 20px;
+    page-break-before: auto;
+  }
+  .section-number {
+    background: linear-gradient(135deg, #6366f1, #a78bfa);
+    color: white;
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 15px;
+    flex-shrink: 0;
+  }
+  .section-header h2 { font-size: 22px; font-weight: 700; color: #1a1a2e; }
+  .section-header h2 .accent { color: #6366f1; }
+
+  h3 { font-size: 15px; font-weight: 600; color: #302b63; margin: 22px 0 8px; }
+  p { color: #374151; margin-bottom: 10px; }
+
+  /* Tarjetas de componentes */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 18px;
+    border-left: 4px solid #6366f1;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .card.enemy   { border-color: #ef4444; }
+  .card.ally    { border-color: #22c55e; }
+  .card.system  { border-color: #f59e0b; }
+  .card.player  { border-color: #3b82f6; }
+
+  .card .card-title {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card .card-title .icon {
+    width: 24px; height: 24px; border-radius: 6px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    background: #f3f4f6;
+  }
+  .card ul { padding-left: 16px; }
+  .card ul li { color: #6b7280; font-size: 12px; margin-bottom: 3px; }
+
+  /* Estado de máquina */
+  .state-machine {
+    background: #fff;
+    border-radius: 12px;
+    padding: 18px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    margin: 14px 0;
+  }
+  .states {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .state-pill {
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+  .state-pill.patrol  { background: #dbeafe; color: #1d4ed8; }
+  .state-pill.search  { background: #fef3c7; color: #92400e; }
+  .state-pill.alert   { background: #fee2e2; color: #991b1b; }
+  .state-pill.chase   { background: #fce7f3; color: #9d174d; }
+  .state-pill.attack  { background: #fee2e2; color: #7f1d1d; }
+  .state-pill.follow  { background: #d1fae5; color: #065f46; }
+  .state-pill.taunt   { background: #ede9fe; color: #4c1d95; }
+  .state-pill.engage  { background: #fef3c7; color: #78350f; }
+  .state-pill.return  { background: #d1fae5; color: #064e3b; }
+  .state-pill.repo    { background: #e0f2fe; color: #075985; }
+  .state-pill.shoot   { background: #fee2e2; color: #991b1b; }
+  .state-pill.retreat { background: #f5f3ff; color: #5b21b6; }
+
+  /* Tabla */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    margin: 16px 0;
+    background: #fff;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  thead { background: linear-gradient(135deg, #6366f1, #a78bfa); color: #fff; }
+  thead th { padding: 11px 14px; text-align: left; font-weight: 600; }
+  tbody tr:nth-child(even) { background: #f9fafb; }
+  tbody td { padding: 9px 14px; color: #374151; border-bottom: 1px solid #f3f4f6; }
+  tbody tr:last-child td { border-bottom: none; }
+
+  /* Diagrama de arquitectura */
+  .arch-box {
+    background: #fff;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    margin: 16px 0;
+  }
+  .arch-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .arch-node {
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+    min-width: 130px;
+  }
+  .arch-node.base     { background: #ede9fe; color: #4c1d95; border: 2px solid #a78bfa; }
+  .arch-node.player   { background: #dbeafe; color: #1e40af; border: 2px solid #3b82f6; }
+  .arch-node.enemy    { background: #fee2e2; color: #991b1b; border: 2px solid #ef4444; }
+  .arch-node.ally     { background: #d1fae5; color: #065f46; border: 2px solid #22c55e; }
+  .arch-node.manager  { background: #fef3c7; color: #78350f; border: 2px solid #f59e0b; }
+  .arch-node.ui       { background: #f0f9ff; color: #0369a1; border: 2px solid #38bdf8; }
+  .arch-arrow { color: #9ca3af; font-size: 16px; font-weight: 700; }
+
+  /* Callout */
+  .callout {
+    background: #ede9fe;
+    border-left: 4px solid #6366f1;
+    border-radius: 0 8px 8px 0;
+    padding: 12px 16px;
+    margin: 14px 0;
+    font-size: 12px;
+    color: #4c1d95;
+  }
+  .callout strong { color: #4c1d95; }
+
+  /* Separador */
+  .divider {
+    height: 1px;
+    background: linear-gradient(to right, #e5e7eb, #a78bfa, #e5e7eb);
+    margin: 32px 0;
+  }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    color: #9ca3af;
+    font-size: 11px;
+    padding: 30px 0 50px;
+    border-top: 1px solid #e5e7eb;
+    margin-top: 40px;
+  }
+
+  /* ──────────── BLOQUES DE CÓDIGO ──────────── */
+  .code-block {
+    background: #0d1117;
+    border-radius: 12px 12px 0 0;
+    overflow: hidden;
+    margin-bottom: 0;
+    break-inside: avoid;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+  }
+  .code-header {
+    background: #161b22;
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid #30363d;
+  }
+  .code-header .dots { display: flex; gap: 6px; }
+  .code-header .dots span { width: 11px; height: 11px; border-radius: 50%; }
+  .code-header .dots span:nth-child(1) { background: #ff5f57; }
+  .code-header .dots span:nth-child(2) { background: #febc2e; }
+  .code-header .dots span:nth-child(3) { background: #28c840; }
+  .code-header .filename { font-size: 12px; color: #8b949e; font-family: 'Consolas',monospace; margin-left: 4px; }
+  .code-header .tag { margin-left: auto; background: rgba(31,111,235,0.2); border: 1px solid rgba(31,111,235,0.4); color: #58a6ff; font-size: 10px; padding: 2px 10px; border-radius: 10px; font-weight: 600; }
+  .code-body { padding: 18px 22px; overflow-x: auto; background: #0d1117; }
+  .code-body pre { margin: 0; font-family: 'Consolas','Courier New',monospace; font-size: 11px; line-height: 1.7; color: #e6edf3; white-space: pre; }
+  .kw  { color: #ff7b72; }
+  .tp  { color: #ffa657; }
+  .fn  { color: #d2a8ff; }
+  .st  { color: #a5d6ff; }
+  .cm  { color: #8b949e; font-style: italic; }
+  .nu  { color: #79c0ff; }
+  .cl  { color: #ffa657; }
+  .code-desc {
+    background: #fff;
+    border-radius: 0 0 12px 12px;
+    padding: 14px 18px 16px;
+    margin-bottom: 30px;
+    border-left: 4px solid #6366f1;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.07);
+    break-inside: avoid;
+  }
+  .code-desc .desc-title { font-size: 12px; font-weight: 700; color: #4c1d95; margin-bottom: 5px; }
+  .code-desc p { color: #6b7280; font-size: 11.5px; margin: 0; }
+  .code-desc .highlights { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+  .code-desc .hl { background: #f3f4f6; border-radius: 6px; padding: 2px 9px; font-size: 10.5px; color: #374151; font-family: 'Consolas',monospace; }
+
+  /* Preview multimedia */
+  .gameplay-preview {
+    background: #0d1117;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    padding: 48px 40px;
+    text-align: center;
+  }
+  .gameplay-preview .preview-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(99,102,241,0.2);
+    border: 1px solid rgba(99,102,241,0.4);
+    color: #a78bfa;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 5px 16px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+  }
+  .gameplay-preview h2 {
+    font-size: 26px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 8px;
+  }
+  .gameplay-preview h2 span { color: #a78bfa; }
+  .gameplay-preview .preview-sub {
+    color: rgba(255,255,255,0.55);
+    font-size: 13px;
+    margin-bottom: 28px;
+  }
+  .video-wrapper {
+    position: relative;
+    max-width: 820px;
+    margin: 0 auto;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 0 0 1px rgba(99,102,241,0.35), 0 24px 60px rgba(0,0,0,0.6);
+  }
+  .video-wrapper video {
+    width: 100%;
+    display: block;
+    aspect-ratio: 16/9;
+    object-fit: cover;
+    background: #000;
+  }
+  .video-caption {
+    margin-top: 14px;
+    color: rgba(255,255,255,0.4);
+    font-size: 11.5px;
+    letter-spacing: 0.5px;
+  }
+
+  .editor-gallery {
+    margin: 24px 0 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .editor-shot {
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    background: #fff;
+  }
+  .editor-shot img {
+    width: 100%;
+    display: block;
+    aspect-ratio: 16/9;
+    object-fit: cover;
+  }
+  .editor-shot figcaption {
+    background: #f9fafb;
+    border-top: 1px solid #e5e7eb;
+    padding: 10px 12px;
+    font-size: 11.5px;
+    color: #6b7280;
+  }
+
+  /* Print / PDF */
+  @media print {
+    body { background: #fff; }
+    .cover { min-height: auto; padding: 60px 40px 80px; }
+    .gameplay-preview { display: none; }
+    .page { padding: 40px 50px; }
+    .card, .state-machine, .arch-box, table { box-shadow: none; break-inside: avoid; }
+    .section-header { page-break-before: auto; }
+  }
+</style>
+
+<meta name="robots" content="noindex"><link rel="stylesheet" href="cases.css"><link rel="icon" href="../../kmirp-logo.svg"></head><body>
+<div class="case"><nav><a href="../../?lang=en#more">← Portfolio</a><a href="ProyectoDocumentacion.html">Español</a></nav>
+<small>Camilo Robles &nbsp; / &nbsp; Unity 6 · C# · NavMesh · Input System</small><h1>NavMesh AI</h1><p>A third-person wave survival prototype. The challenge was to make an ally, a guard and a ranged enemy behave differently in the same space.</p>
+<video src="../videos/Unity_Nav_Video.mp4" poster="../images/posters/Unity_Nav_Video.jpg" controls preload="none" playsinline aria-label="Gameplay"></video>
+<div class="decisions"><article><small>01</small><h2>Shared behaviour</h2><p>The abstract NPCs class handles navigation, health and combat. GuardNPC, RangedGuardNPC and AllyNPC each specialise in different decisions.</p></article><article><small>02</small><h2>Combat distance</h2><p>The guard closes in for a melee attack. The ranged enemy aims to keep ten units away and retreats if the player comes within four.</p></article><article><small>03</small><h2>Wave progression</h2><p>WaveSpawner creates enemy groups. GameManager controls progression and the HUD shows player status. Attacks reuse a buffer for collision queries.</p></article></div><div class="shots"><a href="../images/unity/Unity_Nav_1.png"><img loading="lazy" src="../images/unity/Unity_Nav_1.png" alt="Unity Editor · NavMesh AI · 1"></a><a href="../images/unity/Unity_Nav_2.png"><img loading="lazy" src="../images/unity/Unity_Nav_2.png" alt="Unity Editor · NavMesh AI · 2"></a></div></div>
+<details class="appendix"><summary>Technical appendix and code · Spanish</summary><div class="page">
+
+  <!-- 1. RESUMEN -->
+  <div class="section-header">
+    <div class="section-number">1</div>
+    <h2>Resumen <span class="accent">del Proyecto</span></h2>
+  </div>
+  <p>
+    <strong>NavMeshUnity-Camilo</strong> es un videojuego de acción en tercera persona desarrollado en Unity con el pipeline de renderizado universal (URP). El jugador controla a un personaje que debe sobrevivir oleadas de enemigos con inteligencia artificial basada en el sistema <strong>NavMesh de Unity</strong>, tomando decisiones de navegación, patrullaje, detección y combate de forma autónoma.
+  </p>
+  <p>
+    El proyecto sirve como demostración técnica de sistemas de IA para NPCs, arquitectura orientada a objetos con herencia, máquinas de estados, sistemas de oleadas escalables y mecánicas de combate variadas (melee, deflexión, dash y armas de fuego por power-up).
+  </p>
+
+  <div class="callout">
+    <strong>Objetivo del juego:</strong> Sobrevivir todas las oleadas de enemigos — guardias cuerpo a cuerpo y guardias a distancia — apoyado por un aliado NPC, hasta desencadenar la oleada final y alcanzar la pantalla de victoria.
+  </div>
+
+  <div class="editor-gallery">
+    <figure class="editor-shot">
+      <img src="../images/unity/Unity_Nav_1.png" alt="Vista de edición del mapa NavMesh en Unity" loading="lazy" />
+      <figcaption>Layout inicial del nivel y encuadre de cámaras en escena.</figcaption>
+    </figure>
+    <figure class="editor-shot">
+      <img src="../images/unity/Unity_Nav_2.png" alt="Vista del editor Unity con jerarquía e inspector del proyecto NavMesh" loading="lazy" />
+      <figcaption>Jerarquía del proyecto, inspector activo y organización técnica del entorno.</figcaption>
+    </figure>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- 2. ARQUITECTURA -->
+  <div class="section-header">
+    <div class="section-number">2</div>
+    <h2>Arquitectura <span class="accent">del Código</span></h2>
+  </div>
+  <p>El proyecto sigue una arquitectura orientada a objetos con una jerarquía clara. Todos los NPCs heredan de la clase base abstracta <code>NPCs</code>, que provee navegación, salud y combate compartidos.</p>
+
+  <div class="arch-box">
+    <div class="arch-row">
+      <div class="arch-node base">NPCs (base abstracta)</div>
+      <div class="arch-arrow">→ hereda →</div>
+      <div class="arch-node enemy">GuardNPC</div>
+      <div class="arch-arrow">+</div>
+      <div class="arch-node enemy">RangedGuardNPC</div>
+      <div class="arch-arrow">+</div>
+      <div class="arch-node ally">AllyNPC</div>
+    </div>
+    <div class="arch-row" style="margin-top:16px;">
+      <div class="arch-node manager">GameManager</div>
+      <div class="arch-arrow">←→</div>
+      <div class="arch-node player">PlayerController</div>
+      <div class="arch-arrow">+</div>
+      <div class="arch-node player">PlayerShooter</div>
+    </div>
+    <div class="arch-row" style="margin-top:16px;">
+      <div class="arch-node manager">WaveSpawner</div>
+      <div class="arch-arrow">→ genera →</div>
+      <div class="arch-node enemy">GuardNPC / RangedGuardNPC</div>
+    </div>
+    <div class="arch-row" style="margin-top:16px;">
+      <div class="arch-node ui">HUDController</div>
+      <div class="arch-arrow">+</div>
+      <div class="arch-node ui">AudioManager / SFXManager</div>
+      <div class="arch-arrow">+</div>
+      <div class="arch-node ui">ParticleManager</div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- 3. JUGADOR -->
+  <div class="section-header">
+    <div class="section-number">3</div>
+    <h2>Sistema del <span class="accent">Jugador</span></h2>
+  </div>
+
+  <h3>PlayerController.cs</h3>
+  <p>Controla el movimiento, la salud y las habilidades de combate del jugador usando <code>CharacterController</code> y el nuevo Input System de Unity.</p>
+
+  <div class="cards">
+    <div class="card player">
+      <div class="card-title"><span class="icon">🚶</span> Movimiento</div>
+      <ul>
+        <li>WASD / flechas para desplazarse</li>
+        <li>Shift para sprint (velocidad ×1.8)</li>
+        <li>Gravedad y detección de suelo manual</li>
+        <li>Rotación suave hacia la dirección de movimiento</li>
+      </ul>
+    </div>
+    <div class="card player">
+      <div class="card-title"><span class="icon">⚔️</span> Ataque Melee (F)</div>
+      <ul>
+        <li>Daño en área por radio (OverlapSphereNonAlloc)</li>
+        <li>Cooldown configurable (0.8 s por defecto)</li>
+        <li>Buffer pre-asignado — sin allocations en runtime</li>
+        <li>Animación squash/stretch sin Animator</li>
+      </ul>
+    </div>
+    <div class="card player">
+      <div class="card-title"><span class="icon">🛡️</span> Deflexión (Clic Derecho)</div>
+      <ul>
+        <li>Ventana de parry (0.25 s) para redirigir proyectiles</li>
+        <li>Proyectil enemigo devuelto con ×1.5 de daño</li>
+        <li>Radio de deflexión configurable (4 u)</li>
+        <li>Cooldown de 1.2 s</li>
+      </ul>
+    </div>
+    <div class="card player">
+      <div class="card-title"><span class="icon">💨</span> Dash (Espacio)</div>
+      <ul>
+        <li>Esquiva rápida (0.18 s de duración)</li>
+        <li>Invencibilidad durante el dash</li>
+        <li>Velocidad de 18 u/s durante el dash</li>
+        <li>Cooldown de 2 s</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>PlayerShooter.cs — Power-up de Pistola</h3>
+  <p>Componente que se agrega dinámicamente al jugador al recoger el <code>GunPowerUp</code>. Otorga la capacidad de disparar con clic izquierdo durante un tiempo limitado.</p>
+  <div class="cards">
+    <div class="card player">
+      <div class="card-title"><span class="icon">🔫</span> Disparo</div>
+      <ul>
+        <li>Clic izquierdo → proyectil hacia el cursor</li>
+        <li>Fire rate: 0.25 s entre disparos (4 disp/s)</li>
+        <li>Daño por bala: 35 pts</li>
+        <li>20 balas por power-up</li>
+      </ul>
+    </div>
+    <div class="card player">
+      <div class="card-title"><span class="icon">⏱️</span> Duración</div>
+      <ul>
+        <li>Activo durante 15 segundos</li>
+        <li>Se destruye al agotar balas o al expirar</li>
+        <li>UI de munición en HUD mientras está activo</li>
+        <li>Múltiples recogidas reinician el temporizador</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- 4. NPCs ENEMIGOS -->
+  <div class="section-header">
+    <div class="section-number">4</div>
+    <h2>NPCs <span class="accent">Enemigos</span></h2>
+  </div>
+
+  <h3>Clase base NPCs.cs</h3>
+  <p>Clase abstracta que encapsula el estado compartido: salud, NavMeshAgent, daño, muerte y animaciones de squash/stretch sin Animator. Todas las subclases implementan el método abstracto <code>Tick()</code>.</p>
+
+  <h3>GuardNPC.cs — Guardia Melee</h3>
+  <div class="state-machine">
+    <strong>Máquina de estados:</strong>
+    <div class="states">
+      <span class="state-pill patrol">Patrol</span>
+      <span class="state-pill search">Search</span>
+      <span class="state-pill alert">Alert</span>
+      <span class="state-pill chase">Chase</span>
+      <span class="state-pill attack">Attack</span>
+    </div>
+  </div>
+  <div class="cards">
+    <div class="card enemy">
+      <div class="card-title"><span class="icon">👁️</span> Patrol → Search</div>
+      <ul>
+        <li>Patrulla waypoints asignados en secuencia</li>
+        <li>Sin waypoints: genera puntos aleatorios en runtime</li>
+        <li>Si pierde al objetivo → gira buscando (Search)</li>
+      </ul>
+    </div>
+    <div class="card enemy">
+      <div class="card-title"><span class="icon">🚨</span> Alert → Chase</div>
+      <ul>
+        <li>FOV configurable (radio + ángulo)</li>
+        <li>Radio de escucha sin FOV (proximidad)</li>
+        <li>Al recibir daño → alerta inmediata al jugador</li>
+        <li>Sistema de radio de alerta: avisa a guardias cercanos</li>
+      </ul>
+    </div>
+    <div class="card enemy">
+      <div class="card-title"><span class="icon">⚔️</span> Attack</div>
+      <ul>
+        <li>Ataque melee al llegar a rango</li>
+        <li>Cooldown de ataque configurable</li>
+        <li>Vuelve a Chase si el jugador escapa</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>RangedGuardNPC.cs — Guardia a Distancia</h3>
+  <div class="state-machine">
+    <strong>Máquina de estados:</strong>
+    <div class="states">
+      <span class="state-pill patrol">Patrol</span>
+      <span class="state-pill repo">Reposition</span>
+      <span class="state-pill shoot">Shoot</span>
+      <span class="state-pill retreat">Retreat</span>
+    </div>
+  </div>
+  <div class="cards">
+    <div class="card enemy">
+      <div class="card-title"><span class="icon">🎯</span> Combate a distancia</div>
+      <ul>
+        <li>Distancia preferida: 10 u | mínima: 4 u</li>
+        <li>Dispara proyectiles (prefab) al jugador</li>
+        <li>Fire rate: 1.2 disparos/s</li>
+        <li>Daño por proyectil: 8 pts</li>
+      </ul>
+    </div>
+    <div class="card enemy">
+      <div class="card-title"><span class="icon">🏃</span> Posicionamiento</div>
+      <ul>
+        <li>Reposition: se mueve a distancia óptima</li>
+        <li>Retreat: retrocede si el jugador se acerca</li>
+        <li>Radio de visión amplio: 18 u, 110°</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- 5. ALIADO NPC -->
+  <div class="section-header">
+    <div class="section-number">5</div>
+    <h2>NPC <span class="accent">Aliado</span></h2>
+  </div>
+
+  <h3>AllyNPC.cs</h3>
+  <p>Compañero controlado por IA que escolta al jugador, lo cura en momentos críticos y combate activamente a los guardias enemigos.</p>
+
+  <div class="state-machine">
+    <strong>Máquina de estados:</strong>
+    <div class="states">
+      <span class="state-pill follow">Follow</span>
+      <span class="state-pill taunt">Taunt</span>
+      <span class="state-pill engage">Engage</span>
+      <span class="state-pill attack">Attack</span>
+      <span class="state-pill return">Return</span>
+    </div>
+  </div>
+
+  <div class="cards">
+    <div class="card ally">
+      <div class="card-title"><span class="icon">🤝</span> Follow / Return</div>
+      <ul>
+        <li>Escolta al jugador a 3 u de distancia</li>
+        <li>Vuelve al jugador tras el combate</li>
+        <li>Velocidades diferenciadas (seguir vs. combate)</li>
+      </ul>
+    </div>
+    <div class="card ally">
+      <div class="card-title"><span class="icon">💚</span> Curación</div>
+      <ul>
+        <li>Cura 5 pts de vida cada 4 s</li>
+        <li>Solo activa si el jugador cae bajo el 50% de vida</li>
+        <li>Mecánica pasiva sin interrumpir otros estados</li>
+      </ul>
+    </div>
+    <div class="card ally">
+      <div class="card-title"><span class="icon">😤</span> Taunt (Provocación)</div>
+      <ul>
+        <li>Provoca a guardias cercanos (radio 8 u)</li>
+        <li>Los guardias atacan al aliado en lugar del jugador</li>
+        <li>Duración del taunt: 5 s | cooldown: 12 s</li>
+      </ul>
+    </div>
+    <div class="card ally">
+      <div class="card-title"><span class="icon">⚔️</span> Engage / Attack</div>
+      <ul>
+        <li>Detecta guardias en radio de 12 u</li>
+        <li>Avanza y ataca al guardia objetivo</li>
+        <li>Velocidad de combate más alta que la de escolta</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- 6. SISTEMA DE OLEADAS -->
+  <div class="section-header">
+    <div class="section-number">6</div>
+    <h2>Sistema de <span class="accent">Oleadas</span></h2>
+  </div>
+
+  <h3>WaveSpawner.cs</h3>
+  <p>Gestiona la generación de oleadas progresivas de enemigos. La dificultad escala automáticamente con cada oleada.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Oleada</th>
+        <th>GuardNPC (melee)</th>
+        <th>RangedGuardNPC</th>
+        <th>Total enemigos</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>1</td><td>1</td><td>0</td><td>1</td></tr>
+      <tr><td>2</td><td>2</td><td>1</td><td>3</td></tr>
+      <tr><td>3</td><td>3</td><td>2</td><td>5</td></tr>
+      <tr><td>4</td><td>4</td><td>3</td><td>7</td></tr>
+      <tr><td>5 (final ×2)</td><td>10</td><td>8</td><td>18</td></tr>
+    </tbody>
+  </table>
+
+  <div class="cards">
+    <div class="card system">
+      <div class="card-title"><span class="icon">⏳</span> Flujo de oleadas</div>
+      <ul>
+        <li>Espera a que todos los enemigos mueran</li>
+        <li>Cuenta regresiva de 5 s antes de la siguiente</li>
+        <li>Countdown especial de 5 s para la oleada final</li>
+        <li>UI en pantalla con número de oleada y countdown</li>
+      </ul>
+    </div>
+    <div class="card system">
+      <div class="card-title"><span class="icon">🌊</span> Oleada Final</div>
+      <ul>
+        <li>Activada al completar todas las oleadas normales</li>
+        <li>Multiplicador ×2 sobre la última oleada</li>
+        <li>Countdown especial anunciado en pantalla</li>
+        <li>Al ganar: slow-motion + pantalla de victoria</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- 7. GAME MANAGER Y UI -->
+  <div class="section-header">
+    <div class="section-number">7</div>
+    <h2>Game Manager <span class="accent">y UI</span></h2>
+  </div>
+
+  <h3>GameManager.cs</h3>
+  <p>Singleton que gestiona el estado global de la partida: contador de kills, condiciones de victoria/derrota y reinicios de escena.</p>
+
+  <div class="cards">
+    <div class="card system">
+      <div class="card-title"><span class="icon">🏆</span> Victoria</div>
+      <ul>
+        <li>Detecta cuando todos los enemigos mueren</li>
+        <li>Efecto slow-motion al ganar (Time.timeScale)</li>
+        <li>Muestra panel de victoria tras 1.5 s</li>
+        <li>Pausa total del juego al mostrar el panel</li>
+      </ul>
+    </div>
+    <div class="card system">
+      <div class="card-title"><span class="icon">💀</span> Game Over</div>
+      <ul>
+        <li>Se activa al morir el jugador</li>
+        <li>Muestra panel de Game Over</li>
+        <li>Botón "Volver a intentar" creado en runtime</li>
+        <li>Teclas R / ESC para reiniciar en cualquier momento</li>
+      </ul>
+    </div>
+    <div class="card system">
+      <div class="card-title"><span class="icon">📊</span> HUDController</div>
+      <ul>
+        <li>Contador de kills en esquina superior derecha</li>
+        <li>Barra de vida del jugador</li>
+        <li>UI de munición al recoger pistola</li>
+        <li>Indicador de oleada actual</li>
+      </ul>
+    </div>
+    <div class="card system">
+      <div class="card-title"><span class="icon">🔊</span> Audio</div>
+      <ul>
+        <li>AudioManager: música y sonidos ambientales</li>
+        <li>SFXManager: efectos de sonido por evento</li>
+        <li>CameraShake: vibración de cámara por impacto</li>
+        <li>ParticleManager: efectos visuales de partículas</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- 8. POWER-UPS -->
+  <div class="section-header">
+    <div class="section-number">8</div>
+    <h2>Sistema de <span class="accent">Power-Ups</span></h2>
+  </div>
+
+  <h3>GunPowerUp.cs + PowerUpSpawner.cs</h3>
+  <div class="cards">
+    <div class="card">
+      <div class="card-title"><span class="icon">🔫</span> GunPowerUp</div>
+      <ul>
+        <li>Flota y rota en el mundo (animación sin Animator)</li>
+        <li>Pickup por proximidad (CharacterController compatible)</li>
+        <li>Desaparece tras 20 s si no se recoge</li>
+        <li>Agrega <code>PlayerShooter</code> al jugador al recogerlo</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">📍</span> PowerUpSpawner</div>
+      <ul>
+        <li>Controla la aparición de power-ups en el mapa</li>
+        <li>Puntos de spawn configurables en el Inspector</li>
+        <li>Generación periódica o basada en eventos</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- 9. OPTIMIZACIONES -->
+  <div class="section-header">
+    <div class="section-number">9</div>
+    <h2>Optimizaciones <span class="accent">Técnicas</span></h2>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Técnica</th>
+        <th>Dónde se aplica</th>
+        <th>Beneficio</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Buffers pre-asignados</strong></td>
+        <td>PlayerController (melee, deflect)</td>
+        <td>Sin heap allocations por frame en OverlapSphere</td>
+      </tr>
+      <tr>
+        <td><strong>Registro estático de listas</strong></td>
+        <td>GuardNPC.All, AllyNPC.All, RangedGuardNPC.All</td>
+        <td>Evita FindObjectsByType cada frame</td>
+      </tr>
+      <tr>
+        <td><strong>Transform en caché</strong></td>
+        <td>NPCs._transform</td>
+        <td>Elimina GetComponent repetido en Update</td>
+      </tr>
+      <tr>
+        <td><strong>WaitForSeconds en caché</strong></td>
+        <td>GameManager, WaveSpawner, PlayerShooter</td>
+        <td>Elimina new WaitForSeconds por corrutina</td>
+      </tr>
+      <tr>
+        <td><strong>Threshold de NavMesh</strong></td>
+        <td>NPCs.SetDestination</td>
+        <td>Solo recalcula ruta si el objetivo se movió &gt;0.5 u</td>
+      </tr>
+      <tr>
+        <td><strong>Vectores pico en caché</strong></td>
+        <td>PlayerController, NPCs (squash/stretch)</td>
+        <td>Evita new Vector3 en animaciones por frame</td>
+      </tr>
+      <tr>
+        <td><strong>Singleton pattern</strong></td>
+        <td>GameManager</td>
+        <td>Acceso global O(1) sin búsquedas</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="divider"></div>
+
+  <!-- 10. ESTRUCTURA DE ARCHIVOS -->
+  <div class="section-header">
+    <div class="section-number">10</div>
+    <h2>Estructura <span class="accent">de Archivos</span></h2>
+  </div>
+
+  <table>
+    <thead>
+      <tr><th>Script</th><th>Tipo</th><th>Responsabilidad</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>NPCs.cs</td><td>Base abstracta</td><td>Salud, NavMesh, animaciones compartidas</td></tr>
+      <tr><td>GuardNPC.cs</td><td>Enemigo melee</td><td>FSM Patrol/Search/Alert/Chase/Attack</td></tr>
+      <tr><td>RangedGuardNPC.cs</td><td>Enemigo a distancia</td><td>FSM Patrol/Reposition/Shoot/Retreat</td></tr>
+      <tr><td>AllyNPC.cs</td><td>Aliado</td><td>FSM Follow/Taunt/Engage/Attack/Return</td></tr>
+      <tr><td>SparringNPC.cs</td><td>NPC de práctica</td><td>Combate de entrenamiento sin kill</td></tr>
+      <tr><td>PlayerController.cs</td><td>Jugador</td><td>Movimiento, melee, deflexión, dash</td></tr>
+      <tr><td>PlayerShooter.cs</td><td>Jugador</td><td>Disparo con pistola (power-up)</td></tr>
+      <tr><td>PlayerBulletSimple.cs</td><td>Proyectil</td><td>Bala del jugador</td></tr>
+      <tr><td>Projectile.cs</td><td>Proyectil</td><td>Proyectil de RangedGuard (deflectable)</td></tr>
+      <tr><td>GameManager.cs</td><td>Manager</td><td>Estado global, victoria/derrota</td></tr>
+      <tr><td>WaveSpawner.cs</td><td>Manager</td><td>Generación de oleadas escalables</td></tr>
+      <tr><td>HUDController.cs</td><td>UI</td><td>Barra de vida, munición, kills</td></tr>
+      <tr><td>GunPowerUp.cs</td><td>Power-up</td><td>Item de pistola en el mundo</td></tr>
+      <tr><td>PowerUpSpawner.cs</td><td>Power-up</td><td>Spawner de power-ups</td></tr>
+      <tr><td>AudioManager.cs</td><td>Audio</td><td>Música y audio ambiental</td></tr>
+      <tr><td>SFXManager.cs</td><td>Audio</td><td>Efectos de sonido por evento</td></tr>
+      <tr><td>CameraShake.cs</td><td>Cámara</td><td>Vibración de cámara por impacto</td></tr>
+      <tr><td>ParticleManager.cs</td><td>VFX</td><td>Efectos de partículas</td></tr>
+      <tr><td>NPCHealthBar.cs</td><td>UI</td><td>Barra de vida sobre NPC</td></tr>
+      <tr><td>NPCStateIndicator.cs</td><td>Debug UI</td><td>Indicador de estado del NPC</td></tr>
+      <tr><td>NPCDebugHUD.cs</td><td>Debug UI</td><td>HUD de debug en pantalla</td></tr>
+      <tr><td>NPCVisualizerGizmos.cs</td><td>Editor</td><td>Gizmos de radio/FOV en Editor</td></tr>
+    </tbody>
+  </table>
+
+  <div class="divider"></div>
+
+  <!-- 11. FRAGMENTOS DE CÓDIGO -->
+  <div class="section-header">
+    <div class="section-number">11</div>
+    <h2>Fragmentos de <span class="accent">Código</span></h2>
+  </div>
+  <p>Selección de fragmentos representativos del código real del proyecto, destacando las habilidades técnicas aplicadas.</p>
+
+  <!-- SNIPPET 1: Dash -->
+  <div class="code-block">
+    <div class="code-header">
+      <div class="dots"><span></span><span></span><span></span></div>
+      <span class="filename">PlayerController.cs</span>
+      <span class="tag">Coroutine · Invincibility frames</span>
+    </div>
+    <div class="code-body"><pre><span class="cm">// Dash — esquiva rápida con frames de invencibilidad</span>
+<span class="kw">private</span> <span class="tp">IEnumerator</span> <span class="fn">DashRoutine</span>()
+{
+    isDashing    = <span class="kw">true</span>;
+    isInvincible = <span class="kw">true</span>;
+    lastDashTime = <span class="cl">Time</span>.time;
+    <span class="cl">SFXManager</span>.<span class="fn">PlayDash</span>();
+
+    <span class="cl">Vector2</span> input  = moveAction.<span class="fn">ReadValue</span>&lt;<span class="cl">Vector2</span>&gt;();
+    <span class="cl">Vector3</span> dashDir = <span class="kw">new</span> <span class="cl">Vector3</span>(input.x, <span class="nu">0f</span>, input.y).normalized;
+    <span class="kw">if</span> (dashDir.magnitude &lt; <span class="nu">0.1f</span>) dashDir = transform.forward;
+
+    <span class="tp">float</span> startTime = <span class="cl">Time</span>.time;
+    <span class="kw">while</span> (<span class="cl">Time</span>.time &lt; startTime + dashDuration)
+    {
+        characterController.<span class="fn">Move</span>(dashDir * dashSpeed * <span class="cl">Time</span>.deltaTime);
+        <span class="kw">yield return null</span>;
+    }
+
+    isDashing    = <span class="kw">false</span>;
+    isInvincible = <span class="kw">false</span>;
+}</pre></div>
+  </div>
+  <div class="code-desc">
+    <div class="desc-title">Dash con frames de invencibilidad</div>
+    <p>Corrutina que desplaza al personaje a alta velocidad activando <code>isInvincible</code> para bloquear todo daño. Si el jugador está quieto, se usa <code>transform.forward</code> como dirección de fallback.</p>
+    <div class="highlights">
+      <span class="hl">IEnumerator / Coroutine</span>
+      <span class="hl">New Input System</span>
+      <span class="hl">CharacterController.Move</span>
+      <span class="hl">Invincibility frames</span>
+    </div>
+  </div>
+
+  <!-- SNIPPET 2: Melee GC-friendly -->
+  <div class="code-block">
+    <div class="code-header">
+      <div class="dots"><span></span><span></span><span></span></div>
+      <span class="filename">PlayerController.cs</span>
+      <span class="tag">Zero GC allocation</span>
+    </div>
+    <div class="code-body"><pre><span class="cm">// Buffer estático — asignado una vez, reutilizado en cada ataque</span>
+<span class="kw">private static readonly</span> <span class="cl">Collider</span>[] _meleeBuffer = <span class="kw">new</span> <span class="cl">Collider</span>[<span class="nu">16</span>];
+
+<span class="kw">private void</span> <span class="fn">PerformMeleeAttack</span>()
+{
+    <span class="kw">if</span> (isDead || <span class="cl">Time</span>.time &lt; lastAttackTime + attackCooldown) <span class="kw">return</span>;
+    lastAttackTime = <span class="cl">Time</span>.time;
+    <span class="fn">PlayAttackAnim</span>();
+    attackPS.<span class="fn">Play</span>();
+
+    <span class="cm">// OverlapSphereNonAlloc: consulta física sin crear garbage</span>
+    <span class="tp">int</span> hits = <span class="cl">Physics</span>.<span class="fn">OverlapSphereNonAlloc</span>(
+        transform.position, attackRadius, _meleeBuffer);
+
+    <span class="kw">for</span> (<span class="tp">int</span> i = <span class="nu">0</span>; i &lt; hits; i++)
+    {
+        <span class="kw">if</span> (_meleeBuffer[i].gameObject == gameObject) <span class="kw">continue</span>;
+        <span class="kw">if</span> (_meleeBuffer[i].<span class="fn">TryGetComponent</span>(<span class="kw">out</span> <span class="cl">AllyNPC</span> _)) <span class="kw">continue</span>; <span class="cm">// no fuego amigo</span>
+        <span class="kw">if</span> (_meleeBuffer[i].<span class="fn">TryGetComponent</span>(<span class="kw">out</span> <span class="cl">NPCs</span> npc))
+        {
+            npc.<span class="fn">TakeDamage</span>(attackDamage);
+            <span class="cl">ParticleManager</span>.<span class="fn">Play</span>(<span class="cl">ParticleManager</span>.FX.MeleeHit,
+                _meleeBuffer[i].transform.position + <span class="cl">Vector3</span>.up * <span class="nu">0.5f</span>);
+        }
+    }
+}</pre></div>
+  </div>
+  <div class="code-desc">
+    <div class="desc-title">Ataque melee sin presión sobre el Garbage Collector</div>
+    <p><code>OverlapSphereNonAlloc</code> rellena el buffer pre-asignado sin crear ningún array nuevo, eliminando picos de GC en cada ataque. Se ignoran aliados para evitar fuego amigo y se activan partículas en el punto de impacto exacto.</p>
+    <div class="highlights">
+      <span class="hl">OverlapSphereNonAlloc</span>
+      <span class="hl">static readonly buffer</span>
+      <span class="hl">TryGetComponent</span>
+      <span class="hl">Friendly fire prevention</span>
+    </div>
+  </div>
+
+  <!-- SNIPPET 3: Deflect -->
+  <div class="code-block">
+    <div class="code-header">
+      <div class="dots"><span></span><span></span><span></span></div>
+      <span class="filename">PlayerController.cs</span>
+      <span class="tag">Parry mechanic</span>
+    </div>
+    <div class="code-body"><pre><span class="cm">// Deflexión — redirige el proyectil enemigo con ×1.5 daño</span>
+<span class="kw">private void</span> <span class="fn">PerformDeflect</span>()
+{
+    <span class="kw">if</span> (isDead || <span class="cl">Time</span>.time &lt; lastDeflectTime + deflectCooldown) <span class="kw">return</span>;
+    deflectPS.<span class="fn">Play</span>(); <span class="cm">// feedback visual siempre, aunque no haya bala</span>
+
+    <span class="cl">Projectile</span> target = <span class="fn">FindNearestIncomingProjectile</span>();
+    <span class="kw">if</span> (target == <span class="kw">null</span>) <span class="kw">return</span>;
+
+    lastDeflectTime = <span class="cl">Time</span>.time;
+    target.<span class="fn">Deflect</span>();
+    <span class="cl">SFXManager</span>.<span class="fn">PlaySparring</span>();
+}
+
+<span class="kw">private</span> <span class="cl">Projectile</span> <span class="fn">FindNearestIncomingProjectile</span>()
+{
+    <span class="tp">int</span> count = <span class="cl">Physics</span>.<span class="fn">OverlapSphereNonAlloc</span>(
+        transform.position, deflectRadius, _deflectBuffer);
+    <span class="cl">Projectile</span> nearest = <span class="kw">null</span>;
+    <span class="tp">float</span> bestSqr = <span class="tp">float</span>.MaxValue;
+    <span class="kw">for</span> (<span class="tp">int</span> i = <span class="nu">0</span>; i &lt; count; i++)
+    {
+        <span class="kw">if</span> (!_deflectBuffer[i].<span class="fn">TryGetComponent</span>(<span class="kw">out</span> <span class="cl">Projectile</span> p)) <span class="kw">continue</span>;
+        <span class="kw">if</span> (p.IsDeflected) <span class="kw">continue</span>; <span class="cm">// no deflectar dos veces</span>
+        <span class="tp">float</span> sqr = (p.transform.position - transform.position).sqrMagnitude;
+        <span class="kw">if</span> (sqr &lt; bestSqr) { bestSqr = sqr; nearest = p; }
+    }
+    <span class="kw">return</span> nearest;
+}</pre></div>
+  </div>
+  <div class="code-desc">
+    <div class="desc-title">Sistema de deflexión / parry de proyectiles</div>
+    <p>Localiza el proyectil más cercano con <code>sqrMagnitude</code> (sin costosa <code>sqrt</code>). Al llamar <code>Deflect()</code> el proyectil invierte su dueño y amplifica su daño ×1.5. El efecto visual siempre se reproduce para dar feedback claro al jugador aunque falle el parry.</p>
+    <div class="highlights">
+      <span class="hl">sqrMagnitude (no sqrt)</span>
+      <span class="hl">Projectile ownership</span>
+      <span class="hl">Double-deflect guard</span>
+      <span class="hl">Always-on UX feedback</span>
+    </div>
+  </div>
+
+  <!-- SNIPPET 4: GuardNPC FSM + alerta cooperativa -->
+  <div class="code-block">
+    <div class="code-header">
+      <div class="dots"><span></span><span></span><span></span></div>
+      <span class="filename">GuardNPC.cs</span>
+      <span class="tag">FSM · Cooperative AI</span>
+    </div>
+    <div class="code-body"><pre><span class="cm">// Tick principal — despacha al estado activo</span>
+<span class="kw">protected override void</span> <span class="fn">Tick</span>()
+{
+    <span class="kw">switch</span> (state)
+    {
+        <span class="kw">case</span> GuardState.Patrol: <span class="fn">TickPatrol</span>(); <span class="kw">break</span>;
+        <span class="kw">case</span> GuardState.Search: <span class="fn">TickSearch</span>(); <span class="kw">break</span>;
+        <span class="kw">case</span> GuardState.Alert:  <span class="fn">TickAlert</span>();  <span class="kw">break</span>;
+        <span class="kw">case</span> GuardState.Chase:  <span class="fn">TickChase</span>();  <span class="kw">break</span>;
+        <span class="kw">case</span> GuardState.Attack: <span class="fn">TickAttack</span>(); <span class="kw">break</span>;
+    }
+}
+
+<span class="kw">private void</span> <span class="fn">TickChase</span>()
+{
+    Agent.speed = chaseSpeed;
+    <span class="kw">if</span> (detectedTarget == <span class="kw">null</span> || <span class="fn">IsTargetDead</span>()) { <span class="fn">LoseTarget</span>(); <span class="kw">return</span>; }
+    <span class="tp">float</span> sqrDist = (transform.position - detectedTarget.transform.position).sqrMagnitude;
+    <span class="kw">if</span> (sqrDist &lt;= attackRange * attackRange)                { <span class="fn">EnterAttack</span>(); <span class="kw">return</span>; }
+    <span class="kw">if</span> (sqrDist &gt; sightRadius * <span class="nu">1.5f</span> * (sightRadius * <span class="nu">1.5f</span>)) { <span class="fn">LoseTarget</span>();  <span class="kw">return</span>; }
+    <span class="fn">Move</span>(detectedTarget.transform.position);
+}
+
+<span class="cm">// Al detectar al jugador: notifica a guardias cercanos (sin FindObjectsByType)</span>
+<span class="kw">private void</span> <span class="fn">EnterChase</span>(<span class="cl">GameObject</span> target)
+{
+    detectedTarget = target;
+    state          = GuardState.Chase;
+    Agent.speed    = chaseSpeed;
+    <span class="fn">BroadcastAlertToNearbyGuards</span>(target.transform.position);
+}
+
+<span class="kw">private void</span> <span class="fn">BroadcastAlertToNearbyGuards</span>(<span class="cl">Vector3</span> pos)
+{
+    <span class="kw">foreach</span> (<span class="kw">var</span> guard <span class="kw">in</span> <span class="cl">GuardNPC</span>.All) <span class="cm">// lista estática O(n)</span>
+    {
+        <span class="kw">if</span> (guard == <span class="kw">this</span> || guard.isDead) <span class="kw">continue</span>;
+        <span class="kw">if</span> ((guard.transform.position - transform.position).sqrMagnitude
+            &lt; alertRadius * alertRadius)
+            guard.<span class="fn">ReceiveAlert</span>(pos);
+    }
+}</pre></div>
+  </div>
+  <div class="code-desc">
+    <div class="desc-title">IA con FSM y sistema de alerta cooperativa entre guardias</div>
+    <p>El <code>switch</code> en <code>Tick()</code> mantiene el código limpio y extensible. Al detectar al jugador, se usa <code>GuardNPC.All</code> (lista estática actualizada en <code>OnEnable/OnDisable</code>) para notificar guardias cercanos sin ninguna búsqueda en escena.</p>
+    <div class="highlights">
+      <span class="hl">Finite State Machine</span>
+      <span class="hl">Static registry O(n)</span>
+      <span class="hl">Cooperative alert</span>
+      <span class="hl">NavMeshAgent</span>
+    </div>
+  </div>
+
+  <!-- SNIPPET 5: AllyNPC Taunt + Heal -->
+  <div class="code-block">
+    <div class="code-header">
+      <div class="dots"><span></span><span></span><span></span></div>
+      <span class="filename">AllyNPC.cs</span>
+      <span class="tag">Aggro redirect · Conditional heal</span>
+    </div>
+    <div class="code-body"><pre><span class="cm">// Taunt — provoca al guardia más cercano al jugador</span>
+<span class="kw">private void</span> <span class="fn">TryInitiateTaunt</span>()
+{
+    <span class="kw">if</span> (state != AllyState.Follow) <span class="kw">return</span>;
+    <span class="kw">if</span> (<span class="cl">Time</span>.time &lt; lastTauntTime + tauntCooldown) <span class="kw">return</span>;
+
+    <span class="cl">GuardNPC</span> guardTarget = <span class="kw">null</span>;
+    <span class="tp">float</span>    bestSqr     = tauntRadius * tauntRadius;
+
+    <span class="kw">foreach</span> (<span class="kw">var</span> guard <span class="kw">in</span> <span class="cl">GuardNPC</span>.All)
+    {
+        <span class="kw">if</span> (guard.isDead) <span class="kw">continue</span>;
+        <span class="tp">float</span> sqr = (guard.transform.position
+                    - playerRef.transform.position).sqrMagnitude;
+        <span class="kw">if</span> (sqr &lt; bestSqr) { bestSqr = sqr; guardTarget = guard; }
+    }
+    <span class="kw">if</span> (guardTarget == <span class="kw">null</span>) <span class="kw">return</span>;
+
+    currentEnemy  = guardTarget;
+    tauntTimer    = tauntDuration;
+    lastTauntTime = <span class="cl">Time</span>.time;
+    state         = AllyState.Taunt;
+    guardTarget.<span class="fn">EnterChase</span>(gameObject); <span class="cm">// redirige la IA enemiga</span>
+}
+
+<span class="cm">// Curación condicional — solo si el jugador cae por debajo del 50%</span>
+<span class="kw">private void</span> <span class="fn">TryHealPlayer</span>()
+{
+    <span class="kw">if</span> (playerRef == <span class="kw">null</span> || playerRef.IsDead) <span class="kw">return</span>;
+    <span class="kw">if</span> (<span class="cl">Time</span>.time &lt; lastHealTime + healCooldown) <span class="kw">return</span>;
+    <span class="kw">if</span> (playerRef.HealthPct &gt; healTriggerPct) <span class="kw">return</span>; <span class="cm">// umbral: 50%</span>
+    playerRef.<span class="fn">Heal</span>(healAmount);
+    lastHealTime = <span class="cl">Time</span>.time;
+}</pre></div>
+  </div>
+  <div class="code-desc">
+    <div class="desc-title">Aliado con provocación activa y curación condicional</div>
+    <p><code>TryInitiateTaunt()</code> selecciona al guardia más cercano al <em>jugador</em> y llama <code>EnterChase(gameObject)</code> para redirigir su IA hacia el aliado, liberando presión sobre el jugador. La curación solo se activa bajo el 50% de vida, haciendo al aliado reactivo e inteligente.</p>
+    <div class="highlights">
+      <span class="hl">Aggro injection</span>
+      <span class="hl">EnterChase() override</span>
+      <span class="hl">Conditional healing</span>
+      <span class="hl">Static registry</span>
+    </div>
+  </div>
+
+  <!-- SNIPPET 6: WaveSpawner escalado -->
+  <div class="code-block">
+    <div class="code-header">
+      <div class="dots"><span></span><span></span><span></span></div>
+      <span class="filename">WaveSpawner.cs</span>
+      <span class="tag">Difficulty scaling</span>
+    </div>
+    <div class="code-body"><pre><span class="cm">// Oleada N → N guardias melee + max(0, N-1) guardias a distancia</span>
+<span class="kw">private</span> <span class="tp">IEnumerator</span> <span class="fn">SpawnWave</span>(<span class="tp">int</span> waveIndex)
+{
+    <span class="tp">bool</span>  isFinal    = (waveIndex &gt; maxWaves);
+    <span class="tp">float</span> multiplier = isFinal ? finalWaveMultiplier : <span class="nu">1f</span>;
+
+    <span class="tp">int</span> guardCount  = <span class="cl">Mathf</span>.<span class="fn">RoundToInt</span>(waveIndex * multiplier);
+    <span class="tp">int</span> rangedCount = <span class="cl">Mathf</span>.<span class="fn">RoundToInt</span>(<span class="cl">Mathf</span>.<span class="fn">Max</span>(<span class="nu">0</span>, waveIndex - <span class="nu">1</span>) * multiplier);
+
+    <span class="kw">for</span> (<span class="tp">int</span> i = <span class="nu">0</span>; i &lt; guardCount + rangedCount; i++)
+    {
+        <span class="cl">Transform</span>  pt     = spawnPoints[i % spawnPoints.Length];
+        <span class="cl">GameObject</span> prefab = (i &lt; guardCount) ? guardPrefab : rangedGuardPrefab;
+        <span class="cl">Instantiate</span>(prefab, pt.position, pt.rotation);
+        <span class="kw">yield return new</span> <span class="cl">WaitForSeconds</span>(<span class="nu">0.3f</span>); <span class="cm">// spawn escalonado</span>
+    }
+}
+
+<span class="cm">// Condición de victoria — usa registros estáticos, sin FindObjectsByType</span>
+<span class="kw">private bool</span> <span class="fn">AllEnemiesDead</span>()
+{
+    <span class="kw">foreach</span> (<span class="kw">var</span> g <span class="kw">in</span> <span class="cl">GuardNPC</span>.All)        <span class="kw">if</span> (!g.isDead) <span class="kw">return false</span>;
+    <span class="kw">foreach</span> (<span class="kw">var</span> r <span class="kw">in</span> <span class="cl">RangedGuardNPC</span>.All) <span class="kw">if</span> (!r.isDead) <span class="kw">return false</span>;
+    <span class="kw">return true</span>;
+}</pre></div>
+  </div>
+  <div class="code-desc">
+    <div class="desc-title">Sistema de oleadas con escalado matemático de dificultad</div>
+    <p>La fórmula <em>N guardias + (N-1) ranged</em> escala automáticamente sin configurar cada oleada a mano. La oleada final aplica un multiplicador del Inspector. <code>AllEnemiesDead()</code> consulta registros estáticos en O(n) sin ninguna búsqueda en escena.</p>
+    <div class="highlights">
+      <span class="hl">Escalado matemático</span>
+      <span class="hl">Spawn escalonado 0.3s</span>
+      <span class="hl">Static registry check</span>
+      <span class="hl">Final wave multiplier</span>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    NavMeshUnity-Camilo &nbsp;•&nbsp; Documentación técnica generada el 22 de mayo de 2026 &nbsp;•&nbsp; Unity URP + C# + NavMesh AI
+  </div>
+
+</div>
+</details>
+<div class="case"><nav><a href="../../?lang=en#unity-projects">← View projects</a><a href="../../../?lang=en#project">The Last Walk Together ↗</a></nav></div></body></html>

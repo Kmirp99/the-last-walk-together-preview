@@ -1,0 +1,32 @@
+@font-face{font-family:M;src:url(../../../walk/manrope-latin-wght-normal.woff2);font-weight:200 800;font-display:swap}
+:root{--accent:#ffbf69;--gold:#ffbf69;--bg:#0e100f}body{margin:0;background:#0e100f;color:#faf6ec;font:500 16px/1.65 M,sans-serif;overflow-wrap:anywhere}
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+.case,.appendix{width:min(92%,1150px);margin:auto}
+.case nav,.appendix summary{display:flex;justify-content:space-between;align-items:center;font-size:15px;gap:12px;padding:24px 0;border-bottom:1px solid #fff3;margin-bottom:56px}
+.case a{color:inherit;text-decoration:none}.case a:hover,.case small,.appendix summary{color:#ffbf69}
+.case small{font:13px monospace;letter-spacing:.06em;text-transform:uppercase}
+.case h1{font:800 clamp(42px,8vw,112px)/1.1 M;letter-spacing:-.07em;margin:24px 0;color:#faf6ec;background:none;-webkit-text-fill-color:currentColor}
+.case p{color:#bdc1bb;max-width:65ch;font:500 16px/1.65 M}
+.case>p{font-size:clamp(18px,2vw,24px)}
+.case video{display:block;width:100%;margin:42px 0;max-height:74vh;background:#050505}
+.decisions,.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;margin:42px 0}
+.decisions h2{color:#faf6ec;font:700 26px/1.2 M;margin:16px 0;letter-spacing:-.04em}
+.shots{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.shots img,.page img{width:100%;height:auto}
+.appendix summary{font-weight:700;cursor:pointer;margin:0;border-top:1px solid #fff3}
+.appendix summary:after{content:'+';font-size:24px}.appendix[open] summary:after{content:'−'}
+.page{width:100%;padding-inline:0;max-width:100%}.page .code-body,.page pre{overflow:auto;max-width:100%}
+.page .arch-row,.page .states,.page .code-header,.page .section-header,.page .highlights{flex-wrap:wrap}
+.page .code-block,.page .arch-box,.page .card{max-width:100%}
+.page .section-header h2{flex:1;min-width:120px}
+.page .filename,.page .arch-node,.page .tag,.page .hl,.page .card-title{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+@media(max-width:720px){.decisions,.page .cards,.page .editor-gallery{grid-template-columns:1fr}
+.page .arch-box,.page .card,.page .code-body,.page .code-header,.page .callout{padding:14px}
+.page .arch-row{flex-direction:column}.page .arch-node{min-width:0}
+.page .section-header h2{font-size:22px}.page pre{font-size:12px}
+.case nav{margin-bottom:30px}}
+
+.appendix .page{background:#f7f8fc;color:#1a1a2e;padding:clamp(12px,3vw,40px);border-radius:8px}
+.appendix .page .card{min-width:0}
+.appendix .page .cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,256px),1fr))}
+@media(max-width:600px){.case nav{font-size:14px}.page .section-header{gap:8px}.appendix .page .cards{grid-template-columns:1fr}}

@@ -63,7 +63,7 @@ const control=(id,label,svg)=>`<button class="round" id="${id}" aria-label="${la
 const back=icon('arrow')
 const route=(l)=>{let u=new URL(location.href);u.searchParams.set('lang',l);return u.pathname+u.search}
 const tabs=(key,items)=>'<div class="switches">'+items.map((item,i)=>`<button data-${key}="${i}">${item}</button>`).join('')+'</div>'
-const creditsLinks=`<div class="reach"><a href="mailto:juancamilorobles99@gmail.com">${t('Correo','Email')} ↗</a><a href="https://www.linkedin.com/in/kmirp99" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="https://kmirp99.netlify.app/data/docs/CV_Juan_Camilo_Robles.pdf" target="_blank" rel="noopener noreferrer">CV · ES ↗</a></div>`
+const creditsLinks=`<div class="reach"><a href="mailto:juancamilorobles99@gmail.com">${t('Correo','Email')} ↗</a><a href="https://www.linkedin.com/in/kmirp99" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="./portfolio/data/docs/Camilo-Robles-${en?'en':'es'}.pdf" target="_blank" rel="noopener noreferrer">CV · ${en?'EN':'ES'} ↗</a></div>`
 const chapters60=[
  [0,'Blender',t('Darles movimiento','Bringing them to life'),t('Preparé los personajes para Unity e integré sus ciclos de marcha. En Blender se ve cómo la malla de cada uno sigue a su esqueleto.','I prepared the characters for Unity and integrated their walk cycles. These Blender passes show how each mesh follows its skeleton.'),'model',t('Inspeccionar personajes','Inspect characters')],
  [12.5,'C# · Animator',t('La pelota cambia de dueño','Passing the ball'),t('La pelota sigue la mano hasta que Miguel la suelta. La física resuelve los rebotes y Mateo espera a poder recogerla.','The ball follows Miguel’s hand until release. Physics takes over the bounce, and Mateo waits until he can pick it up.'),'model',t('Ver el lanzamiento','See the throw')],
@@ -175,7 +175,7 @@ const performanceBlock=`<section class="wrap study" id="performance">
 
 $('#site').innerHTML=`
 <header><div class="bar">
-<a class="brand" href="https://kmirp99.netlify.app/#unity-projects" aria-label="Portfolio · Juan Camilo Robles">${back}<i>${icon('lamp')}</i>Camilo Robles</a>
+<a class="brand" href="./portfolio/?lang=${en?'en':'es'}#unity-projects" aria-label="Portfolio · Juan Camilo Robles">${back}<i>${icon('lamp')}</i>Camilo Robles</a>
 <nav>${nav.map(([id,n])=>`<a href="#${id}">${n}</a>`).join('')}</nav>
 <div class="lang">${['es','en'].map(l=>`<a href="${route(l)}" lang="${l}" hreflang="${l}" ${document.documentElement.lang===l?'aria-current="true"':''}>${l.toUpperCase()}</a>`).join('<em>/</em>')}</div>
 ${control('menuButton',t('Menú','Menu'),'menu')}</div><div class="progress"></div></header>
@@ -334,7 +334,7 @@ ${bt.report}
 ${performanceBlock}
 ${dossier}
 </main>
-<footer><div class="wrap"><div class="kicker">Juan Camilo Robles</div><h2>${t('¿Hablamos?','Let’s talk.')}</h2>${creditsLinks}<div class="actions"><a class="btn" href="https://kmirp99.netlify.app/#contacto">${t('Contacto','Contact')} ${back}</a><a href="https://kmirp99.netlify.app/#unity-projects" class="btn ghost">${t('Volver al portfolio','Back to portfolio')}</a></div>
+<footer><div class="wrap"><div class="kicker">Juan Camilo Robles</div><h2>${t('¿Hablamos?','Let’s talk.')}</h2>${creditsLinks}<div class="actions"><a class="btn" href="./portfolio/?lang=${en?'en':'es'}#contacto">${t('Contacto','Contact')} ${back}</a><a href="./portfolio/?lang=${en?'en':'es'}#unity-projects" class="btn ghost">${t('Volver al portfolio','Back to portfolio')}</a></div>
 <p>${t('Menú, capturas y vídeos de Unity con música y efectos del juego. Los textos de la interfaz del prototipo están en español.','Menu, stills and footage from Unity with in-game music and effects. The prototype’s in-game UI is in Spanish.')}</p></div></footer>`
 
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches

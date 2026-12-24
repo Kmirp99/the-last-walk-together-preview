@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 100">
+  <defs>
+    <!-- Barra vertical: cyan → azul → púrpura -->
+    <linearGradient id="g-bar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"   stop-color="#00E5FF"/>
+      <stop offset="50%"  stop-color="#3D7FFF"/>
+      <stop offset="100%" stop-color="#8B35CC"/>
+    </linearGradient>
+    <!-- Brazo superior: cyan → azul -->
+    <linearGradient id="g-upper" x1="1" y1="1" x2="0" y2="0">
+      <stop offset="0%"   stop-color="#3D7FFF"/>
+      <stop offset="100%" stop-color="#00E5FF"/>
+    </linearGradient>
+    <!-- Brazo inferior: azul → púrpura -->
+    <linearGradient id="g-lower" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%"   stop-color="#3D7FFF"/>
+      <stop offset="100%" stop-color="#8B35CC"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Barra vertical izquierda -->
+  <rect x="5" y="5" width="17" height="90" rx="2" ry="2" fill="url(#g-bar)"/>
+
+  <!-- Brazo superior (sube hacia la derecha) -->
+  <polygon points="22,46 22,29 73,5 73,22" fill="url(#g-upper)"/>
+
+  <!-- Brazo inferior (baja hacia la derecha) -->
+  <polygon points="22,54 73,78 73,95 22,71" fill="url(#g-lower)"/>
+</svg>

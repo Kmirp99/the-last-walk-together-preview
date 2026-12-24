@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Level Design · Camilo Robles</title>
+<style>
+
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+    color: #1a1a2e;
+    background: #f7f8fc;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .cover {
+    background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+    color: #fff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 60px 40px;
+    page-break-after: always;
+  }
+
+  .cover .badge {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 20px;
+    padding: 6px 18px;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+
+  .cover h1 {
+    font-size: 42px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    line-height: 1.2;
+  }
+
+  .cover h1 span { color: #a78bfa; }
+  .cover .subtitle {
+    font-size: 16px;
+    color: rgba(255,255,255,0.72);
+    margin-bottom: 40px;
+    max-width: 760px;
+  }
+
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    max-width: 680px;
+    margin-top: 20px;
+  }
+
+  .meta-card {
+    background: rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 16px;
+  }
+
+  .meta-card .label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: rgba(255,255,255,0.55);
+  }
+
+  .meta-card .value { font-size: 14px; font-weight: 600; margin-top: 4px; }
+
+  .page {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 50px 60px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 40px 0 20px;
+  }
+
+  .section-number {
+    background: linear-gradient(135deg, #6366f1, #a78bfa);
+    color: white;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+
+  .section-header h2 { font-size: 22px; font-weight: 700; color: #1a1a2e; }
+  .section-header h2 .accent { color: #6366f1; }
+  h3 { font-size: 15px; font-weight: 600; color: #302b63; margin: 22px 0 8px; }
+  p { color: #374151; margin-bottom: 10px; }
+  code { font-family: 'Consolas', 'Courier New', monospace; color: #4c1d95; }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+    gap: 16px;
+    margin: 16px 0;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 18px;
+    border-left: 4px solid #6366f1;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    break-inside: avoid;
+  }
+
+  .card.level { border-color: #6366f1; }
+  .card.ai { border-color: #22c55e; }
+  .card.system { border-color: #f59e0b; }
+  .card.asset { border-color: #3b82f6; }
+  .card.portfolio { border-color: #ef4444; }
+
+  .card-title {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    background: #f3f4f6;
+    color: #4c1d95;
+  }
+
+  .card ul { padding-left: 16px; }
+  .card li { color: #6b7280; font-size: 12px; margin-bottom: 3px; }
+
+  .arch-box {
+    background: #fff;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    margin: 16px 0;
+  }
+
+  .arch-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+
+  .arch-node {
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+    min-width: 140px;
+  }
+
+  .arch-node.scene { background: #ede9fe; color: #4c1d95; border: 2px solid #a78bfa; }
+  .arch-node.ai { background: #d1fae5; color: #065f46; border: 2px solid #22c55e; }
+  .arch-node.assets { background: #dbeafe; color: #1e40af; border: 2px solid #3b82f6; }
+  .arch-node.system { background: #fef3c7; color: #78350f; border: 2px solid #f59e0b; }
+  .arch-arrow { color: #9ca3af; font-size: 16px; font-weight: 700; }
+
+  .callout {
+    background: #ede9fe;
+    border-left: 4px solid #6366f1;
+    border-radius: 0 8px 8px 0;
+    padding: 12px 16px;
+    margin: 14px 0;
+    font-size: 12px;
+    color: #4c1d95;
+  }
+
+  .callout strong { color: #4c1d95; }
+
+  .divider {
+    height: 1px;
+    background: linear-gradient(to right, #e5e7eb, #a78bfa, #e5e7eb);
+    margin: 32px 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    margin: 16px 0;
+    background: #fff;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+
+  thead { background: linear-gradient(135deg, #6366f1, #a78bfa); color: #fff; }
+  thead th { padding: 11px 14px; text-align: left; font-weight: 600; }
+  tbody tr:nth-child(even) { background: #f9fafb; }
+  tbody td { padding: 9px 14px; color: #374151; border-bottom: 1px solid #f3f4f6; }
+  tbody tr:last-child td { border-bottom: none; }
+
+  .state-machine {
+    background: #fff;
+    border-radius: 12px;
+    padding: 18px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    margin: 14px 0;
+  }
+
+  .states {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .state-pill {
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+  }
+
+  .state-pill.blockout { background: #ede9fe; color: #4c1d95; }
+  .state-pill.navmesh { background: #d1fae5; color: #065f46; }
+  .state-pill.playtest { background: #dbeafe; color: #1d4ed8; }
+  .state-pill.polish { background: #fef3c7; color: #92400e; }
+
+  .code-block {
+    background: #0d1117;
+    border-radius: 12px 12px 0 0;
+    overflow: hidden;
+    margin-bottom: 0;
+    break-inside: avoid;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+  }
+
+  .code-header {
+    background: #161b22;
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid #30363d;
+  }
+
+  .dots { display: flex; gap: 6px; }
+  .dots span { width: 11px; height: 11px; border-radius: 50%; }
+  .dots span:nth-child(1) { background: #ff5f57; }
+  .dots span:nth-child(2) { background: #febc2e; }
+  .dots span:nth-child(3) { background: #28c840; }
+  .filename { font-size: 12px; color: #8b949e; font-family: 'Consolas', monospace; margin-left: 4px; }
+  .tag {
+    margin-left: auto;
+    background: rgba(31,111,235,0.2);
+    border: 1px solid rgba(31,111,235,0.4);
+    color: #58a6ff;
+    font-size: 10px;
+    padding: 2px 10px;
+    border-radius: 10px;
+    font-weight: 600;
+  }
+
+  .code-body { padding: 18px 22px; overflow-x: auto; background: #0d1117; }
+  .code-body pre {
+    margin: 0;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 11px;
+    line-height: 1.7;
+    color: #e6edf3;
+    white-space: pre;
+  }
+
+  .kw { color: #ff7b72; }
+  .tp { color: #ffa657; }
+  .fn { color: #d2a8ff; }
+  .st { color: #a5d6ff; }
+  .cm { color: #8b949e; font-style: italic; }
+  .nu { color: #79c0ff; }
+  .cl { color: #ffa657; }
+
+  .code-desc {
+    background: #fff;
+    border-radius: 0 0 12px 12px;
+    padding: 14px 18px 16px;
+    margin-bottom: 30px;
+    border-left: 4px solid #6366f1;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.07);
+    break-inside: avoid;
+  }
+
+  .desc-title { font-size: 12px; font-weight: 700; color: #4c1d95; margin-bottom: 5px; }
+  .code-desc p { color: #6b7280; font-size: 11.5px; margin: 0; }
+  .highlights { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+  .hl { background: #f3f4f6; border-radius: 6px; padding: 2px 9px; font-size: 10.5px; color: #374151; font-family: 'Consolas', monospace; }
+
+  .footer {
+    text-align: center;
+    color: #9ca3af;
+    font-size: 11px;
+    padding: 30px 0 50px;
+    border-top: 1px solid #e5e7eb;
+    margin-top: 40px;
+  }
+
+  @media (max-width: 720px) {
+    .cover { padding: 44px 22px; }
+    .cover h1 { font-size: 32px; }
+    .meta-grid { grid-template-columns: 1fr; }
+    .page { padding: 34px 22px; }
+    .section-header h2 { font-size: 19px; }
+    .tag { display: none; }
+  }
+
+  .gameplay-preview {
+    background: #0d1117;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    padding: 48px 40px;
+    text-align: center;
+  }
+
+  .gameplay-preview .preview-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(99,102,241,0.2);
+    border: 1px solid rgba(99,102,241,0.4);
+    color: #a78bfa;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 5px 16px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+  }
+
+  .gameplay-preview h2 {
+    font-size: 26px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 8px;
+  }
+
+  .gameplay-preview h2 span { color: #a78bfa; }
+
+  .gameplay-preview p {
+    color: rgba(255,255,255,0.55);
+    font-size: 13px;
+    margin-bottom: 28px;
+  }
+
+  .video-wrapper {
+    position: relative;
+    max-width: 820px;
+    margin: 0 auto;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 0 0 1px rgba(99,102,241,0.35), 0 24px 60px rgba(0,0,0,0.6);
+  }
+
+  .video-wrapper video {
+    width: 100%;
+    display: block;
+    aspect-ratio: 16/9;
+    object-fit: cover;
+    background: #000;
+  }
+
+  .video-caption {
+    margin-top: 14px;
+    color: rgba(255,255,255,0.4);
+    font-size: 11.5px;
+    letter-spacing: 0.5px;
+  }
+
+  .editor-screenshot {
+    margin: 24px 0 0;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+  }
+
+  .editor-screenshot img {
+    width: 100%;
+    display: block;
+  }
+
+  .editor-screenshot figcaption {
+    background: #f9fafb;
+    border-top: 1px solid #e5e7eb;
+    padding: 10px 16px;
+    font-size: 11.5px;
+    color: #6b7280;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .editor-screenshot figcaption strong { color: #374151; }
+
+  @media (max-width: 720px) {
+    .gameplay-preview { padding: 36px 20px; }
+    .gameplay-preview h2 { font-size: 20px; }
+  }
+
+  @media print {
+    body { background: #fff; }
+    .cover { min-height: auto; padding: 60px 40px 80px; }
+    .gameplay-preview { display: none; }
+    .page { padding: 40px 50px; }
+    .card, .state-machine, .arch-box, table { box-shadow: none; break-inside: avoid; }
+  }
+</style>
+
+<meta name="robots" content="noindex"><link rel="stylesheet" href="cases.css"><link rel="icon" href="../../kmirp-logo.svg"></head><body>
+<div class="case"><nav><a href="../../?lang=es#more">← Portfolio</a><a href="ProyectoLevelDesign-en.html">English</a></nav>
+<small>Camilo Robles &nbsp; / &nbsp; Unity 6000.4.4f1 · URP · AI Navigation</small><h1>Level Design</h1><p>Del primer trazado a una escena jugable. Separé la edición del nivel de las pruebas de navegación para poder cambiar las rutas y volver a comprobarlas.</p>
+<video src="../videos/LevelDesign_Gameplay.mp4" poster="../images/posters/LevelDesign_Gameplay.jpg" controls preload="none" playsinline aria-label="Gameplay"></video>
+<div class="decisions"><article><small>01</small><h2>Construcción</h2><p>En LevelDesign.unity distribuí las bases, los puntos de aparición y las coberturas. Las vallas y el terreno delimitan las rutas del jugador.</p></article><article><small>02</small><h2>Navegación</h2><p>En LevelDesignPlayMode.unity comprobé la superficie NavMesh horneada y el recorrido de los agentes. El prototipo integra Low Poly Shooter Pack y Breeze AI.</p></article><article><small>03</small><h2>Aparición de agentes</h2><p>El sistema comprueba la distancia, las colisiones y la pendiente antes de colocar un agente. También permite restringir las zonas por textura del terreno.</p></article></div><div class="shots"><a href="../images/Unity_LevelDesign.png"><img loading="lazy" src="../images/Unity_LevelDesign.png" alt="Unity Editor · Level Design · 1"></a></div></div>
+<details class="appendix"><summary>Documentación técnica y código</summary><div class="page">
+
+  <div class="section-header">
+    <div class="section-number">1</div>
+    <h2>Resumen <span class="accent">del Proyecto</span></h2>
+  </div>
+  <p>
+    <strong>LevelDesign_1</strong> es un proyecto de Unity enfocado en construir y validar un nivel jugable. El trabajo combina una escena de diseño, una escena preparada para pruebas en Play Mode, datos de NavMesh ya horneados y paquetes de personajes, armas, entorno y efectos para producir un prototipo funcional.
+  </p>
+  <p>
+    La pieza está enfocada para portfolio: no solo muestra assets visuales, también comunica decisiones técnicas como navegación de agentes, control de spawn, separación entre escena de trabajo y escena jugable, y uso de paquetes externos dentro de un flujo de producción.
+  </p>
+
+  <div class="callout">
+    <strong>Objetivo profesional:</strong> demostrar capacidad para montar un nivel completo, hacerlo navegable, probarlo en juego y explicar con claridad las decisiones técnicas que sostienen la experiencia.
+  </div>
+
+  <figure class="editor-screenshot">
+    <img src="../images/Unity_LevelDesign.png" alt="Vista del editor Unity con Game View en Play Mode y Scene View del nivel militar" loading="lazy" />
+    <figcaption>
+      <strong>Vista del Editor —</strong> Estructura del nivel en Scene View: distribución de bases, cobertura táctica, zonas de spawn, flujo de jugador y NavMesh Surface horneado sobre el terreno
+    </figcaption>
+  </figure>
+
+  <div class="divider"></div>
+
+  <div class="section-header">
+    <div class="section-number">2</div>
+    <h2>Arquitectura <span class="accent">del Proyecto</span></h2>
+  </div>
+  <p>La estructura separa el proceso de creación del nivel de la validación jugable. Esto permite iterar el diseño sin perder una escena estable para pruebas.</p>
+
+  <div class="arch-box">
+    <div class="arch-row">
+      <div class="arch-node scene">LevelDesign.unity</div>
+      <div class="arch-arrow">-></div>
+      <div class="arch-node ai">NavMesh Surface</div>
+      <div class="arch-arrow">-></div>
+      <div class="arch-node scene">LevelDesignPlayMode.unity</div>
+    </div>
+    <div class="arch-row">
+      <div class="arch-node assets">Low Poly Shooter Pack</div>
+      <div class="arch-arrow">+</div>
+      <div class="arch-node assets">Breeze AI</div>
+      <div class="arch-arrow">+</div>
+      <div class="arch-node assets">Terrain / Props / VFX</div>
+    </div>
+    <div class="arch-row">
+      <div class="arch-node system">Input System</div>
+      <div class="arch-arrow">+</div>
+      <div class="arch-node system">URP</div>
+      <div class="arch-arrow">+</div>
+      <div class="arch-node system">AI Navigation</div>
+    </div>
+  </div>
+
+  <div class="cards">
+    <div class="card level">
+      <div class="card-title"><span class="icon">LD</span> Level Design</div>
+      <ul>
+        <li>Escena base para bloquear rutas, espacios y cobertura.</li>
+        <li>Separación entre construcción y prueba jugable.</li>
+        <li>Uso de terreno, props defensivos y fences para lectura espacial.</li>
+      </ul>
+    </div>
+    <div class="card ai">
+      <div class="card-title"><span class="icon">AI</span> Navegación</div>
+      <ul>
+        <li>NavMesh Surface horneado dentro de las carpetas de escena.</li>
+        <li>Tipos de agente Humanoid y Ogre para pruebas de navegación.</li>
+        <li>Validación de areas transitables antes de poblar el mapa.</li>
+      </ul>
+    </div>
+    <div class="card asset">
+      <div class="card-title"><span class="icon">3D</span> Integración de assets</div>
+      <ul>
+        <li>Low Poly Shooter Pack para base FPS.</li>
+        <li>Breeze AI para comportamiento y spawners.</li>
+        <li>Particle Pack y shaders de agua para acabado visual.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="section-header">
+    <div class="section-number">3</div>
+    <h2>Flujo <span class="accent">de Trabajo</span></h2>
+  </div>
+
+  <div class="state-machine">
+    <strong>Proceso de iteración:</strong>
+    <div class="states">
+      <span class="state-pill blockout">Blockout</span>
+      <span class="state-pill navmesh">NavMesh Bake</span>
+      <span class="state-pill playtest">PlayMode Test</span>
+      <span class="state-pill polish">Polish</span>
+    </div>
+  </div>
+
+  <p>
+    El flujo se apoya en una escena de trabajo para ajustar layout, obstaculos y props, y una escena <code>LevelDesignPlayMode</code> para comprobar si el espacio funciona cuando se juega. Este enfoque reduce errores porque cada iteración se puede validar con rutas de IA, colisiones y lectura del escenario.
+  </p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Elemento</th>
+        <th>Ruta</th>
+        <th>Uso en portfolio</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Escena de diseño</td>
+        <td>Assets/Scenes/LevelDesign.unity</td>
+        <td>Construcción del nivel y ajuste de navegación.</td>
+      </tr>
+      <tr>
+        <td>Escena jugable</td>
+        <td>Assets/Scenes/LevelDesignPlayMode.unity</td>
+        <td>Prueba de gameplay, spawn y recorrido.</td>
+      </tr>
+      <tr>
+        <td>NavMesh Surface</td>
+        <td>Assets/Scenes/.../NavMesh-NavMesh Surface.asset</td>
+        <td>Evidencia de rutas horneadas y espacio navegable.</td>
+      </tr>
+      <tr>
+        <td>Input Actions</td>
+        <td>Assets/InputSystem_Actions.inputactions</td>
+        <td>Base para controles modernos con el New Input System.</td>
+      </tr>
+      <tr>
+        <td>Spawner AI</td>
+        <td>Assets/Breeze/Breeze Spawner/Scripts/BreezeSpawnerCore.cs</td>
+        <td>Poblado dinámico con validaciones de distancia y superficie.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="divider"></div>
+
+  <div class="section-header">
+    <div class="section-number">4</div>
+    <h2>Aportes <span class="accent">Técnicos</span></h2>
+  </div>
+
+  <div class="cards">
+    <div class="card system">
+      <div class="card-title"><span class="icon">01</span> Escenas preparadas</div>
+      <ul>
+        <li>Dos escenas principales para separar producción y test.</li>
+        <li>Datos de iluminación y reflexión en PlayMode.</li>
+        <li>NavMesh guardado por escena para control del nivel.</li>
+      </ul>
+    </div>
+    <div class="card ai">
+      <div class="card-title"><span class="icon">02</span> Spawning con restricciones</div>
+      <ul>
+        <li>Distancia mínima y máxima desde el spawner.</li>
+        <li>Chequeo de colisiones antes de instanciar.</li>
+        <li>Validación por pendiente y textura del terreno.</li>
+      </ul>
+    </div>
+    <div class="card portfolio">
+      <div class="card-title"><span class="icon">03</span> Documentación técnica</div>
+      <ul>
+        <li>Resume las decisiones principales del nivel.</li>
+        <li>Relaciona diseño de espacios con navegación e IA.</li>
+        <li>Incluye fragmentos reales del sistema implementado.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="section-header">
+    <div class="section-number">5</div>
+    <h2>Fragmentos de <span class="accent">Código</span></h2>
+  </div>
+  <p>Selección de referencias reales del proyecto y paquetes integrados. Los fragmentos muestran sistemas utiles para explicar el trabajo técnico dentro del portfolio.</p>
+
+  <div class="code-block">
+    <div class="code-header">
+      <div class="dots"><span></span><span></span><span></span></div>
+      <span class="filename">NavigationSampleInitializer.cs</span>
+      <span class="tag">Editor automation</span>
+    </div>
+    <div class="code-body"><pre><span class="kw">void</span> <span class="fn">Start</span>()
+{
+    <span class="kw">if</span> (!<span class="cl">Application</span>.isPlaying)
+    {
+        <span class="cl">NavigationSampleProjectSettingsGenerator</span>.<span class="fn">GenerateAllProjectSettings</span>(settingsState);
+
+        <span class="fn">DestroyGameObjectAndSave</span>(gameObject);
+    }
+}
+
+<span class="kw">static void</span> <span class="fn">DestroyGameObjectAndSave</span>(<span class="cl">GameObject</span> gameObject)
+{
+    <span class="kw">var</span> scene = gameObject.scene;
+    <span class="fn">DestroyImmediate</span>(gameObject);
+    <span class="cl">EditorSceneManager</span>.<span class="fn">SaveScene</span>(scene);
+}</pre></div>
+  </div>
+  <div class="code-desc">
+    <div class="desc-title">Inicialización automática de settings de navegación</div>
+    <p>Este componente prepara los ajustes necesarios para los samples de AI Navigation cuando la escena se abre fuera de Play Mode. Es una buena referencia para explicar automatización en editor y consistencia de configuración.</p>
+    <div class="highlights">
+      <span class="hl">ExecuteAlways</span>
+      <span class="hl">EditorSceneManager</span>
+      <span class="hl">AI Navigation</span>
+    </div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header">
+      <div class="dots"><span></span><span></span><span></span></div>
+      <span class="filename">NavigationSampleProjectSettingsGenerator.cs</span>
+      <span class="tag">NavMesh agents</span>
+    </div>
+    <div class="code-body"><pre><span class="kw">public static void</span> <span class="fn">GenerateAllProjectSettings</span>(<span class="cl">NavigationSampleSettingsState</span> settingsState)
+{
+    s_NavMeshParameters = <span class="kw">new</span> <span class="cl">SerializedObject</span>(
+        <span class="cl">AssetDatabase</span>.<span class="fn">LoadAllAssetsAtPath</span>(k_NavMeshSettingsPath)[<span class="nu">0</span>]);
+
+    s_AgentsSettings = s_NavMeshParameters.<span class="fn">FindProperty</span>(<span class="st">"m_Settings"</span>);
+    s_SettingNames   = s_NavMeshParameters.<span class="fn">FindProperty</span>(<span class="st">"m_SettingNames"</span>);
+
+    <span class="kw">var</span> hasInitializedOnProjectLoad = settingsState.generated;
+
+    <span class="fn">GenerateProjectSettings</span>(k_HumanoidAgentTypeName, k_HumanoidAgentTypeID,
+        CreateHumanoidAgentSettings, hasInitializedOnProjectLoad);
+    <span class="fn">GenerateProjectSettings</span>(k_OgreAgentTypeName, k_OgreAgentTypeID,
+        CreateOgreAgentSettings, hasInitializedOnProjectLoad);
+
+    s_NavMeshParameters.<span class="fn">ApplyModifiedProperties</span>();
+    settingsState.generated = <span class="kw">true</span>;
+    <span class="cl">AssetDatabase</span>.<span class="fn">Refresh</span>();
+}</pre></div>
+  </div>
+  <div class="code-desc">
+    <div class="desc-title">Generación de tipos de agente para NavMesh</div>
+    <p>El proyecto usa configuraciones de agente diferenciadas para probar navegación con distintos volumenes. Para portfolio, esto comunica que el nivel no se diseña solo visualmente: también considera radios, alturas, pendientes y escalones.</p>
+    <div class="highlights">
+      <span class="hl">NavMeshBuildSettings</span>
+      <span class="hl">SerializedObject</span>
+      <span class="hl">Humanoid / Ogre</span>
+    </div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header">
+      <div class="dots"><span></span><span></span><span></span></div>
+      <span class="filename">BreezeSpawnerCore.cs</span>
+      <span class="tag">Spawn validation</span>
+    </div>
+    <div class="code-body"><pre><span class="kw">private void</span> <span class="fn">SpawnRandomAI</span>()
+{
+    <span class="tp">float</span>[] weights = <span class="kw">new</span> <span class="tp">float</span>[ObjectsToSpawn.Count];
+    <span class="kw">for</span> (<span class="tp">int</span> i = <span class="nu">0</span>; i &lt; ObjectsToSpawn.Count; i++)
+        weights[i] = ObjectsToSpawn[i].SpawnProbability;
+
+    <span class="cl">GameObject</span> systemToSpawn =
+        ObjectsToSpawn[<span class="fn">GetRandomWeightedIndex</span>(weights)].ObjectPrefab;
+
+    <span class="tp">bool</span> PositionOkay =
+        <span class="cl">NavMesh</span>.<span class="fn">SamplePosition</span>(<span class="fn">PickRandomPoint</span>(), <span class="kw">out var</span> hit, <span class="nu">3</span>, <span class="cl">NavMesh</span>.AllAreas);
+
+    <span class="cl">Collider</span>[] cols = <span class="kw">new</span> <span class="cl">Collider</span>[<span class="nu">100</span>];
+    <span class="kw">var</span> size = <span class="cl">Physics</span>.<span class="fn">OverlapSphereNonAlloc</span>(
+        hit.position + <span class="kw">new</span> <span class="cl">Vector3</span>(<span class="nu">0</span>, <span class="nu">4</span>, <span class="nu">0</span>), <span class="nu">3</span>, cols, CollisionDetectionLayers);
+
+    <span class="tp">bool</span> colliderOkay = size &lt;= <span class="nu">0</span>;
+    <span class="kw">if</span> ((!colliderOkay || !PositionOkay) &amp;&amp; tries &lt; <span class="nu">100</span>)
+    {
+        tries++;
+        <span class="fn">SpawnRandomAI</span>();
+        <span class="kw">return</span>;
+    }
+
+    systemsSpawned.<span class="fn">Add</span>(<span class="fn">Instantiate</span>(systemToSpawn.gameObject, hit.position, <span class="cl">Quaternion</span>.identity));
+    amountSpawned++;
+}</pre></div>
+  </div>
+  <div class="code-desc">
+    <div class="desc-title">Spawn de IA con validación del entorno</div>
+    <p>El spawner elige prefabs por peso, busca una posición valida sobre NavMesh y evita colocar agentes sobre colisiones existentes. Esto ayuda a poblar el nivel sin romper rutas ni crear apariciones injustas.</p>
+    <div class="highlights">
+      <span class="hl">NavMesh.SamplePosition</span>
+      <span class="hl">Weighted spawn</span>
+      <span class="hl">OverlapSphereNonAlloc</span>
+      <span class="hl">Runtime population</span>
+    </div>
+  </div>
+
+  <div class="footer">
+    LevelDesign_1 - Documentación técnica de portfolio - Unity URP + Input System + AI Navigation - Mayo 2026
+  </div>
+</div>
+</details>
+<div class="case"><nav><a href="../../?lang=es#unity-projects">← Ver proyectos</a><a href="../../../?lang=es#project">The Last Walk Together ↗</a></nav></div></body></html>
