@@ -1,0 +1,78 @@
+#camTools,#openTheatre{display:none}
+#characters.detail:has(#castView.loaded) #openTheatre,#camTools button{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:650;line-height:1;height:40px;padding:0 16px;border:1px solid #fff3;border-radius:26px;background:#141716db;color:#fff4dc;white-space:nowrap;transition:background .2s}
+#camTools button:hover,#characters.detail:has(#castView.loaded) #openTheatre:hover{background:#3b3326}
+html:has(#characters.cinema),body:has(#characters.cinema){overflow:hidden;overscroll-behavior:none}
+#characters.cinema{position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;z-index:2000;border:0;border-radius:0;margin:0;padding:0;display:flex;flex-direction:column;background:#090c0d;color:#fff5e3;--deckX:clamp(16px,3vw,56px);--deckY:max(18px,env(safe-area-inset-top));--glass:#101313cb}
+#characters.cinema .trackCast{padding:9px 16px max(9px,env(safe-area-inset-bottom));flex:none;background:#0c0e0e;gap:14px}
+#characters.cinema .trackCast #portraits button{width:clamp(42px,5.25vw,72px)}
+#characters.cinema #castStage{height:auto;min-height:0;flex:auto;width:100%;padding:0;display:block;--stageHeight:100%;background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--hue) 16%,#15191b),transparent 66%),linear-gradient(180deg,#0b0e11,#161819 82%,#0a0c0e)}
+#characters.cinema[data-lamp="1"] #castStage{background:radial-gradient(ellipse at 43% 59%,#513422,#141114 65%)}
+#characters.cinema[data-lamp="2"] #castStage{background:radial-gradient(ellipse at 56% 44%,#18304c,#0a0b14 64%)}
+#characters.cinema #castStage::before{background:linear-gradient(180deg,#0305079e,transparent 16%,transparent 80%,#06090bd9);z-index:1;pointer-events:none}
+#characters.cinema #castStage::after{display:none}
+#characters.cinema #castCanvas,#characters.cinema #castView{inset:0;width:100%;height:100%;margin:0}
+#characters.cinema #compare{left:0;right:0}
+#characters.cinema #camTools,#characters.cinema #camActions,#characters.cinema #camTabs{display:flex;align-items:center;gap:8px}
+#characters.cinema #camTools{position:absolute;top:var(--deckY);left:0;right:0;z-index:5;justify-content:center;pointer-events:none}
+#characters.cinema #camTools button{pointer-events:auto}
+#characters.cinema #camActions{position:absolute;right:var(--deckX)}
+#characters.cinema #camTabs{border:1px solid #fff2;background:var(--glass);border-radius:26px;padding:4px;gap:1px}
+#characters.cinema #camTabs button{background:transparent;height:34px;border:0;padding:0 14px}
+#characters.cinema #camTabs span{font:11px P,monospace;opacity:.72}
+#characters.cinema #camTabs button:hover{background:#ffffff1a}
+#characters.cinema #camTabs button[aria-pressed=true]{color:#11100f;background:var(--gold,#ffbc74)}
+#characters.cinema :is(.stageTools,#toCast,#takeText,#numbers,#moreCast,#budget,#uvTools,#cutIndex){display:none!important}
+#characters.cinema #cutaway,#characters.cinema .budgetRow{display:contents;animation:none}
+#characters.cinema #cutTitle,#characters.cinema #layers,#characters.cinema #cycle,#characters.cinema #replayCast,#characters.cinema #infectedSkin{position:absolute;z-index:4;inset:auto;translate:none;margin:0}
+#characters.cinema #cutTitle{top:var(--deckY);left:var(--deckX);font-size:clamp(24px,2.4vw,48px);line-height:1.16;max-width:29%;letter-spacing:-.05em}
+#characters.cinema #layers{left:var(--deckX);bottom:24px;width:33%;gap:6px}
+#characters.cinema #layers button{font-size:12px;padding:7px 12px;background:var(--glass)}
+#characters.cinema #layers button[aria-pressed=true]{background:var(--hue)}
+#characters.cinema #cycle{right:var(--deckX);bottom:24px;width:min(32%,430px)}
+#characters.cinema #replayCast{right:var(--deckX);bottom:102px;background:var(--glass)}
+#characters.cinema #replayCast:hover{color:#fff7e2}
+#characters.cinema #infectedSkin{right:calc(var(--deckX) + 111px);bottom:102px}
+#characters.cinema #timebar{width:100%}
+@media(max-width:1060px) {
+ #characters.cinema #camActions button span,#characters.cinema #camTabs button span{display:none}
+ #characters.cinema #camActions button{width:40px;padding:0}
+ #characters.cinema #layers{width:35%}
+ #characters.cinema #layers button{padding:5px 9px}
+ #characters.cinema #cycle{width:37%}
+ #characters.cinema #cutTitle{font-size:22px}
+ #characters.detail:has(#castView.loaded) #openTheatre{padding:0;width:36px;height:36px}
+ #openTheatre span{display:none}
+}
+@media(max-width:760px) {
+ #characters.cinema #castStage{--stageHeight:calc(100% - var(--deckY) - 190px);--top:calc(var(--deckY) + 82px)}
+ #characters.cinema #castCanvas,#characters.cinema #castView{height:var(--stageHeight);top:var(--top)}
+ #characters.cinema #castStage:before{display:none}
+ #characters.cinema #camTools{top:calc(var(--deckY) + 42px)}
+ #characters.cinema #camActions{top:-45px}
+ #characters.cinema #camTabs button{height:29px;font-size:12px;padding:0 12px}
+ #characters.cinema #camActions button{width:34px;height:34px}
+ #characters.cinema #cutTitle{max-width:calc(100% - 115px);font-size:22px;line-height:32px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #characters.cinema #layers{left:var(--deckX);right:var(--deckX);bottom:76px;width:auto;overflow:auto;flex-wrap:nowrap;scrollbar-width:none;gap:4px}
+ #characters.cinema #layers button{font-size:11px;white-space:nowrap;flex:none;padding:5px 8px}
+ #characters.cinema #cycle{left:var(--deckX);right:var(--deckX);bottom:10px;width:auto}
+ #characters.cinema #cycle>div{gap:7px}
+ #characters.cinema #cycle>div output{font-size:10px}
+ #characters.cinema #cycle :is(select,button){font-size:12px}
+ #characters.cinema #replayCast{bottom:122px;padding:4px 11px;font-size:12px}
+ #characters.cinema #infectedSkin{bottom:122px;left:var(--deckX);right:auto;font-size:12px;height:30px}
+ #characters.cinema .trackCast{padding:3px 8px max(3px,env(safe-area-inset-bottom));gap:5px}
+}
+@media(max-height:520px) {
+ #characters.cinema .trackCast,#characters.cinema #cycle output{display:none}
+ #characters.cinema #castStage{--top:0;--stageHeight:100%}
+ #characters.cinema #camTools{top:12px}
+ #characters.cinema #camActions{top:0}
+ #characters.cinema #cutTitle{top:12px;font-size:17px;max-width:24%}
+ #characters.cinema #camTabs button{font-size:11px;padding:0 8px}
+ #characters.cinema #layers{left:var(--deckX);width:26%;bottom:14px;flex-wrap:wrap}
+ #characters.cinema #cycle{left:auto;width:27%;bottom:14px}
+ #characters.cinema #replayCast{bottom:82px}
+ #characters.cinema #infectedSkin{bottom:124px;right:var(--deckX);left:auto}
+}
+@media(max-width:430px){.detail .stageTools #castState{display:none}}
+@media(prefers-reduced-motion:reduce){#camTools button,#openTheatre{transition:none}}

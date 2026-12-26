@@ -1,0 +1,78 @@
+/* Product gallery */
+#tiles{grid-template-columns:repeat(15,minmax(0,1fr));gap:26px 18px;align-items:start}
+#tiles button{position:relative;grid-column:span 3}
+#tiles button:nth-child(-n+3){grid-column:span 5}
+#tiles button:nth-child(4){grid-column:span 6;grid-row:span 2}
+#tiles button>div:first-child{border-radius:8px;isolation:isolate;border:1px solid #fff2;background:#151515;transition:border-color .22s}
+#tiles button img{width:100%;aspect-ratio:1.13;transform:scale(1.02)}
+#tiles button:nth-child(-n+3) img{aspect-ratio:1.34}
+#tiles button:nth-child(4) img{aspect-ratio:.96;object-fit:cover}
+#tiles button:is(:hover,:focus-visible) img{transform:scale(1.075)}
+#tiles button:is(:hover,:focus-visible)>div:first-child{border-color:var(--gold)}
+#tiles button .source{top:12px;left:12px;font:500 10px P,monospace;letter-spacing:.065em;color:#ffca81;background:transparent;padding:0}
+#tiles .plate{display:flex;align-items:center;gap:6px;position:absolute;bottom:10px;right:11px;font:500 11px P,monospace;color:#f3e8d4ce}
+#tiles button .line{margin:12px 0 0;font-size:clamp(15px,1.3vw,19px);align-items:flex-start}
+#tiles button:nth-child(-n+4) .line{font-size:clamp(19px,1.55vw,24px)}
+#tiles small{font-size:11px;letter-spacing:.025em;margin-top:5px}
+#tiles .line span{color:var(--gold);font-size:17px}
+#assetSteps{display:none}
+#light:has(.inspect){width:min(94vw,1320px);border-color:#f6cb8542;background:#101110;border-radius:12px;scrollbar-width:thin}
+#light:has(.inspect)>.line{justify-content:flex-start;background:#0c0d0df7;padding:8px 18px;gap:22px;border-bottom:1px solid #ffffff1f}
+#light:has(.inspect) #modalTitle{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#light:has(.inspect) #assetSteps{display:flex;align-items:center;gap:10px;margin-left:auto;color:var(--gold);font:500 12px P,monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+#assetSteps button,#light:has(.inspect) #close{width:38px;height:38px;display:grid;place-content:center;line-height:1;border:1px solid #ffffff22;border-radius:99px;color:var(--fg);font-weight:500;flex-shrink:0;font-size:21px}
+#assetSteps button:hover,#light:has(.inspect) #close:hover{border-color:var(--gold);color:var(--gold)}
+#light .inspect{grid-template-columns:minmax(0,1fr) clamp(340px,31%,430px)}
+#light .inspect .stage{background:radial-gradient(ellipse at 48% 42%,#584131,#24201d 58%,#0b0d0e 98%);min-height:clamp(480px,66svh,820px);overflow:hidden}
+#light .inspect .stage.nocturne{background:radial-gradient(ellipse at 48% 42%,#264669,#132233 58%,#06090e 98%)}
+#light .inspect .stage canvas{cursor:grab}
+#light .inspect .stage canvas:active{cursor:grabbing}
+#light .inspect .lensBar{position:absolute;left:50%;top:16px;translate:-50% 0;display:flex;gap:3px;white-space:nowrap;border:1px solid #ffffff27;padding:3px;background:#0e100fce;backdrop-filter:blur(8px);border-radius:40px}
+#light .inspect .lensBar button{padding:9px 16px;font-size:13px;line-height:1.3;color:#faf6ec;border-radius:40px}
+#light .inspect .lensBar button[aria-pressed=true]{background:var(--gold);color:#110f0b}
+#light .inspect .macro:before{content:'＋';margin-right:5px}
+#light .inspect .propAction{bottom:18px;font-size:13px;padding:8px 16px}
+#light .inspect aside{align-self:center;display:flex;flex-direction:column;padding:22px 26px;gap:14px;min-width:0}
+#light .inspect aside>small{color:var(--gold);font-size:11px;order:1}
+#light .inspect aside>h2{font-size:clamp(27px,2.4vw,36px);line-height:1.1;margin:0;order:2}
+#light .inspect .propNote{order:3;margin:0;font-size:14px;color:#d4d0c8}
+#light .inspect .filters{order:4;gap:6px;margin:0;padding:14px 0 0;border-top:1px solid #ffffff22}
+#light .inspect .motionTools{order:5;gap:6px;margin:0}
+#light .inspect :is(.filters,.motionTools) button{font-size:12px;padding:8px 10px}
+#light .inspect aside>p:not(.propNote){order:6;font-size:12px;margin:0}
+#light .inspect dl{order:7}
+#light .inspect dl>div{font-size:13px;line-height:1.4;padding:6px 0}
+#light .inspect aside>a{order:8;align-self:start;margin:0}
+#light .inspect aside>.sourceCredit{order:9!important}
+@media(max-width:1050px){
+ #tiles{gap:20px 12px}
+ #tiles .line{gap:6px}
+ #tiles small{font-size:10px}
+ #light .inspect aside{padding:18px;gap:12px}
+ #light .inspect{grid-template-columns:minmax(0,1fr) 316px}
+ #light .inspect .stage{min-height:430px}
+}
+@media(max-width:760px){
+ #tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}
+ #tiles button:nth-child(n){grid-column:span 1;grid-row:span 1}
+ #tiles button:nth-child(n) img{aspect-ratio:1.05}
+ #tiles button:nth-child(n) .line{font-size:15px}
+ #tiles button .source{font-size:9px;left:7px;top:7px}
+ #tiles .plate{right:7px;bottom:7px;font-size:10px;gap:2px}
+ #tiles .plate svg{width:14px}
+ #light:has(.inspect){width:96vw;max-height:96dvh}
+ #light:has(.inspect)>.line{gap:10px;padding:8px 10px}
+ #light:has(.inspect) #modalTitle{font-size:12px}
+ #light:has(.inspect) #assetSteps{gap:5px;font-size:10px}
+ #assetSteps button,#light:has(.inspect) #close{width:36px;height:36px}
+ #light .inspect{grid-template-columns:1fr}
+ #light .inspect .stage{height:clamp(320px,47svh,510px);min-height:0}
+ #light .inspect .lensBar{top:9px}
+ #light .inspect .lensBar button{padding:7px 12px;font-size:12px}
+ #light .inspect .propAction{bottom:9px;font-size:12px;padding:7px 11px}
+ #light .inspect aside{gap:10px}
+ #light .inspect .propNote{font-size:13px;order:5}
+ #light .inspect .motionTools{order:4}
+ #light .inspect .filters{order:3;padding:0;border-top:none}
+}
+@media(prefers-reduced-motion:reduce){#tiles button img,#tiles button:is(:hover,:focus-visible) img{transform:none;transition:none}}

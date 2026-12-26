@@ -1,0 +1,106 @@
+header .brand img{width:37px;height:40px;object-fit:contain;filter:none;margin-left:-5px}
+header .brand{gap:7px;letter-spacing:-.05em;font-size:21px}
+header:has(+main .premiere:not(.gameScene)){background:#070910f5;border-color:#def1ff1a}
+#inicio.premiere{background:#070911;--blue:#8de1ff;--sky:#d4e5ff}
+#inicio.premiere .hero{min-height:clamp(650px,calc(100svh - 75px),1060px);padding:56px 0 124px}
+#inicio.premiere .intro{position:relative;max-width:51%;transform:none;transition:opacity .66s,transform .75s cubic-bezier(.15,.83,.16,.99),filter .78s}
+#inicio.premiere h1{font-size:clamp(92px,min(9.4vw,16svh),164px);margin:27px 0;letter-spacing:-.078em;font-weight:720;line-height:.92;color:#fcfdff}
+.premiere:not(.gameScene) .mono{color:var(--blue)}
+.premiere:not(.gameScene) h1 span{color:#7296ff}
+.premiere:not(.gameScene) .intro em{color:var(--blue)}
+.premiere .intro>p:not(.mono){font-size:clamp(15px,1.08vw,19px);max-width:48ch;color:#bac4d7;line-height:1.55}
+.premiere .intro h2{font-size:clamp(21px,1.85vw,34px);line-height:1.24;letter-spacing:-.04em}
+.premiere .actions .btn{border-radius:8px;min-height:52px}
+.premiere:not(.gameScene) .actions a{color:#0a1030;background:#f4f8ff}
+.premiere:not(.gameScene) .actions a:hover{background:#a7e6ff;box-shadow:0 6px 26px #23b6ff33}
+.premiere:not(.gameScene) .actions button{background:#080d1b75;color:#f8fbff;border-color:#e2edff4f}
+.premiere:not(.gameScene) .actions button:hover{border-color:white;background:#1f3468}
+#horizon,#horizon canvas{position:absolute;inset:0;width:100%;height:100%}
+#horizon{pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 71% 53%,#153569,#080b17 48%);transition:opacity .6s}
+#horizon>img{width:min(27vw,46svh);height:auto;position:absolute;left:72.7%;top:44%;translate:-50% -50%;filter:drop-shadow(0 10px 38px #044cff88)}
+#horizon.isReady img,#inicio:not(.gameScene) .caption,.gameScene #handK,.noGL #handK,.noGL .markActions{display:none}
+#horizon canvas{opacity:0}
+#horizon.isReady canvas{opacity:1}
+.premiere .heroArt{opacity:0;transition:opacity .5s}
+.gameScene #horizon{opacity:0}
+.gameScene .heroArt{opacity:1}
+#handK{position:absolute;touch-action:pan-y;left:53%;width:40%;top:8%;height:75%;cursor:grab}
+#handK:active{cursor:grabbing}
+.edition{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:min(1410px,100% - var(--pad)*2);display:flex;align-items:center;justify-content:space-between;border-top:1px solid #d5e0ff36;padding:23px 0;transition:opacity .42s}
+.edition button,#bypass{display:inline-flex;align-items:center;justify-content:center;gap:10px;font-weight:650;font-size:13px;color:#c5cde4;min-height:42px}
+.edition button:hover,#bypass:hover{color:white}
+.editionTabs,.markActions{display:flex;align-items:center;gap:36px}
+.editionTabs span{font:500 11px P,monospace;color:#98a3b8}
+.editionTabs button{position:relative}
+.editionTabs [aria-pressed=true]:after{content:'';position:absolute;top:-24px;left:0;width:100%;height:2px;background:#a2e8ff;box-shadow:0 0 10px #43cbff88}
+.editionTabs [aria-pressed=true]{color:white}
+.editionTabs [aria-pressed=true] span{color:var(--blue)}
+.gameScene .editionTabs [aria-pressed=true]:after{background:var(--gold)}
+.gameScene .editionTabs [aria-pressed=true] span{color:var(--gold)}
+.markActions{gap:22px}
+#still,#pause{border-radius:50%;width:42px;height:42px;border:1px solid #d5e0ff50}
+#still:hover{background:#9cd8ff12}
+.gameScene .caption{bottom:23px;z-index:2;pointer-events:auto}
+.gameScene .caption div{display:none}
+.gameScene .markActions{visibility:hidden}
+#bypass{position:absolute;right:var(--pad);bottom:4%;z-index:3;gap:12px}
+#signature{position:absolute;inset:auto 0 5%;display:grid;justify-items:center;opacity:0;transform:translateY(-8px);transition:opacity .28s,transform .4s;pointer-events:none;color:white;text-shadow:0 1px 14px #061445}
+#signature b{font:800 clamp(29px,3.8vw,60px)/1.22 M,sans-serif;letter-spacing:-.07em}
+#signature span{font:500 11px P,monospace;letter-spacing:.18em;color:#b9dcff;white-space:nowrap;margin-top:8px}
+#inicio.premiere.opening .intro{opacity:0;transform:translateX(-32px);pointer-events:none;filter:blur(8px);transition:none}
+#inicio.premiere.opening:not(.forming) .intro{opacity:1;transform:none;filter:none;transition:opacity .68s .2s,transform .76s .18s,filter .78s .2s}
+.opening .edition{opacity:0;pointer-events:none}
+.forming #signature{opacity:1;transform:none}
+.opening #handK{display:none}
+@media(min-width:761px) and (max-width:1050px){
+ #inicio.premiere h1{font-size:clamp(76px,10vw,106px)}
+ #inicio.premiere .intro{max-width:50%}
+ .premiere .actions .btn{font-size:13px;padding:12px 14px}
+ .premiere .actions{gap:8px}
+ .premiere .role{display:block}
+}
+@media(max-width:760px){
+ header .brand{font-size:18px}
+ header .brand img{width:32px;height:34px}
+ #inicio.premiere{--mast:clamp(290px,min(90vw,42svh),425px)}
+ #horizon,.premiere .heroArt{height:var(--mast)}
+ #horizon{background:radial-gradient(ellipse at 50% 40%,#163774,#070911 70%)}
+ #horizon>img{top:43%;left:50%;width:44%;max-height:73%;object-fit:contain}
+ #handK{top:0;left:11%;width:78%;height:var(--mast)}
+ #inicio.premiere .hero{min-height:auto;padding:calc(var(--mast) - 13px) 0 108px}
+ #inicio.premiere .intro{max-width:none;width:100%}
+ #inicio.premiere h1{font-size:clamp(44px,12.7vw,74px);margin:16px 0 14px;letter-spacing:-.073em}
+ #inicio.premiere h1 br{display:none}
+ #inicio.premiere h1 br+span{display:inline}
+ #inicio.premiere .intro h2{font-size:clamp(19px,5.25vw,25px);max-width:20em}
+ .premiere .role{display:inline}
+ #inicio.premiere .intro p:not(.mono){font-size:15px;max-width:47ch;line-height:1.52;margin-top:14px}
+ .premiere .actions{gap:8px;margin-top:21px}
+ .premiere .actions .btn{min-height:46px;font-size:clamp(11px,3.15vw,14px);padding:11px 13px;gap:7px}
+ .premiere .actions .btn svg{width:16px}
+ .edition{padding:14px 0;gap:8px}
+ .editionTabs,.markActions{gap:13px}
+ .edition button{gap:5px;font-size:12px}
+ .editionTabs [aria-pressed=true]:after{top:-15px}
+ .markActions span{display:none}
+ #still{width:34px;min-height:34px;height:34px}
+ #rewind{min-width:28px}
+ .gameScene .caption{inset:auto 0 12px auto}
+ #bypass{bottom:auto;top:3%;gap:4px}
+ #signature{bottom:auto;top:calc(var(--mast) - 8px)}
+ #signature span{font-size:9px}
+}
+@media(max-width:390px){.editionTabs span{display:none}.editionTabs{gap:17px}.markActions{gap:8px}}
+@media(max-width:354px){.premiere .actions .btn{padding:9px 10px}.editionTabs button{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.premiere *{transition:none!important}}
+
+#inicio.premiere.gameScene{background:var(--bg)}
+.opening #horizon:not(.isReady) img{visibility:hidden}
+#inicio.premiere:not(.gameScene) .caption{display:none}
+#inicio.premiere .intro h1 span{display:inline}
+#inicio.premiere .heroArt{pointer-events:none}
+@media(min-width:761px){#inicio.gameScene .heroArt:after{background:linear-gradient(90deg,#0e100f,#0e100fc4 16%,transparent 73%),linear-gradient(0deg,#070911d4,transparent 36%)}}
+@media(max-width:760px){#inicio.gameScene .heroArt:after{background:linear-gradient(0deg,var(--bg),transparent 43%)}}
+@media(min-width:761px) and (max-width:980px){#inicio.premiere .mono{font-size:10px;letter-spacing:.04em}}
+@media(max-width:365px){#inicio.premiere .mono{font-size:9px;letter-spacing:.04em}#inicio.premiere .intro h2{font-size:17px}}
+@media(max-width:760px){.premiere.opening:not(.forming) #signature{transition-duration:.15s}}
