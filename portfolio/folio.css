@@ -374,3 +374,37 @@ select{max-width:100%;background:var(--bg);padding:8px}
  #characters .trackCast{padding:6px}
 }
 @media(prefers-reduced-motion:reduce){.detail #cutaway{animation:none}}
+#characters{--height:clamp(515px,64svh,810px)}
+#portraits{gap:clamp(6px,.65vw,12px);padding:9px}
+#portraits button{width:clamp(49px,4.27vw,72px)}
+#replayCast{font:600 13px P,sans-serif;letter-spacing:0;border:1px solid color-mix(in srgb,var(--hue) 65%,transparent);color:var(--hue);border-radius:24px;padding:8px 13px;white-space:nowrap;transition:background .2s}
+#replayCast:hover{color:#111;background:var(--hue)}
+#replayCast:disabled{opacity:.42}
+#characters .budgetRow{flex-wrap:wrap;gap:8px}
+#characters #budget{font-size:10px}
+@media(min-width:761px){.detail #cycle{width:min(39%,450px)}}
+@media(max-width:760px){#castStage,.detail #castStage{--stageHeight:clamp(400px,54svh,548px)}#characters #portraits button{width:54px}#characters .budgetRow{justify-content:flex-start;column-gap:13px}#characters #budget{order:3}#sides b{display:none}}
+@media(min-width:761px) and (max-width:980px){#characters #budget{display:none}}
+#gallery,#characters{overflow-anchor:none}
+@media(max-width:760px){#gallery{scroll-margin-top:-15px}#characters{scroll-margin-top:2px}#overview h3{line-height:1.04}}
+@media(min-width:761px){#characters{scroll-margin-top:96px}}
+#infectedSkin{border:1px solid #fff3;border-radius:22px;background:#121718;height:34px;padding:3px 11px;font-size:12px;color:var(--fg)}
+/* Game props */
+#tiles button{align-self:start;line-height:1.32}
+#tiles button>div:first-child{border-radius:8px;isolation:isolate;border:1px solid #fff2}
+#tiles button img{transform:none}
+#tiles button:hover img{transform:scale(1.05)}
+#tiles button .source{position:absolute;left:8px;top:8px;padding:4px 7px;background:#0d0e0eab;color:#ffca81;border-radius:4px;font:11px P,monospace;text-transform:uppercase;letter-spacing:.04em}
+#tiles small{display:block;margin-top:8px}
+.inspect .stage{position:relative;isolation:isolate;background:radial-gradient(ellipse at 48% 42%,#655247,#282626 58%,#111619 98%)}
+.inspect .stage.nocturne{background:radial-gradient(ellipse at 48% 42%,#29486b,#132233 58%,#06090e 98%)}
+.inspect .propAction{position:absolute;bottom:14px;left:50%;translate:-50% 0;white-space:nowrap;padding:9px 16px;border:1px solid var(--gold);background:#121314e0;color:var(--gold);border-radius:30px}
+.inspect .motionTools button[aria-pressed=true],.inspect .propAction[aria-pressed=true]{background:var(--gold);color:#110f0b}
+.inspect .filters,.inspect .motionTools{gap:6px;margin:12px 0}
+.inspect .filters button,.inspect .motionTools button{font-size:13px;padding:8px 11px}
+.inspect .propNote{font-size:14px;line-height:1.5;margin:12px 0 18px}
+.inspect .text{font-size:13px;gap:7px}
+.inspect .stage canvas{max-width:100%;height:100%}
+.inspect .sourceCredit{margin:8px 0}
+@media(min-width:1051px){#tiles{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:760px){.inspect .stage{min-height:44svh}.inspect .propAction{font-size:12px;padding:7px 12px;bottom:8px}#tiles button .source{font-size:9px;top:4px;left:4px}}
