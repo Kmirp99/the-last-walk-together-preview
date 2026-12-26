@@ -11,7 +11,7 @@ function arrange(){
    label.className='plate';label.innerHTML=icon+pad(k+1)
    label.setAttribute('aria-hidden','true');face.append(label)
    el.setAttribute('aria-haspopup','dialog')
-   el.querySelector('img').src='products/'+(el.dataset.piece||'base'+el.dataset.model)+'.webp'
+   el.querySelector('img').src='products/'+(el.dataset.piece||'base'+el.dataset.model)+'.webp?v=4'
  })
 }
 if(tiles){

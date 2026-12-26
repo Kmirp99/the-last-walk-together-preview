@@ -1,3 +1,4 @@
+import {cueK,cancel,bindReplay} from './sound.js?v=studio4'
 const $=q=>document.querySelector(q),en=document.documentElement.lang==='en',t=(a,b)=>en?b:a
 const hero=$('#inicio'),intro=$('#inicio .intro'),art=$('.heroArt'),video=$('.heroArt video'),wrap=$('#inicio .hero')
 const film=$('#pause'),modal=$('#light')
@@ -18,7 +19,7 @@ const primary=$('.intro .actions a'), original=primary.innerHTML,project=primary
 const choices=document.createElement('div')
 choices.className='edition'
 choices.innerHTML='<div class="editionTabs"><button id="markScene" aria-pressed="true"><span>01</span> Kmirp</button><button id="playScene" aria-pressed="false"><span>02</span> The Last Walk Together</button></div><div class="markActions"><button id="rewind">'+again+'<span>'+t('Repetir entrada','Replay intro')+'</span></button><button id="still"></button></div>'
-hero.append(choices)
+hero.append(choices);bindReplay()
 const end=document.createElement('button')
 end.id='bypass';end.innerHTML=t('Saltar','Skip')+skip;hero.append(end)
 const word=document.createElement('div');word.id='signature';word.setAttribute('aria-hidden','true')
@@ -41,12 +42,15 @@ function run(){
 }
 function finish(){
  if(!rolling)return
+ if(age<2.53)cancel()
  rolling=false;age=Math.max(2.62,age)
  hero.classList.remove('opening','forming');end.hidden=true;first=false
  try{sessionStorage.setItem('kmirp-opening-v1','1')}catch{}
  run()
 }
+let logoClock=null
 function start(){
+ logoClock=null;cancel()
  if(inGame)switchTo(false)
  if(!draw&&!first){load();return}
  tx=x=ty=y=0
@@ -63,7 +67,8 @@ function loop(now){
  last=now
  if(!paused)clock+=dt
  if(rolling){
-  age+=dt
+  if(logoClock===null){logoClock=performance.now();cueK()}
+  age=(performance.now()-logoClock)*.001
   if(age>1.45)hero.classList.remove('forming')
   if(age>2.53)finish()
  }else if(!paused)age+=dt
@@ -90,7 +95,7 @@ async function load(){
  }
 }
 function switchTo(game){
- if(game)finish()
+ if(game){cancel();finish()}
  inGame=game
  hero.classList.toggle('gameScene',game)
  $('#markScene').setAttribute('aria-pressed',!game)
@@ -123,7 +128,7 @@ new IntersectionObserver(([entry])=>{
 }).observe(hero)
 new MutationObserver(()=>{last=0;run()}).observe(modal,{attributes:true,attributeFilter:['open']})
 new ResizeObserver(run).observe(canvas)
-document.addEventListener('visibilitychange',()=>{last=0;run()})
+document.addEventListener('visibilitychange',()=>{if(document.hidden)finish();last=0;run()})
 handle.onpointerdown=e=>{
  if(rolling||e.button!==0)return
  handle.setPointerCapture(e.pointerId)

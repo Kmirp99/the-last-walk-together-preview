@@ -1,0 +1,76 @@
+header:has(+main) .brand{color:#f4f8ff}
+header:has(+main) .brand img{transition:filter .25s,transform .28s}
+header .brand:hover img{filter:drop-shadow(0 0 10px #3887ff9e);transform:translateY(-2px)}
+header:has(+main) #menu a:hover{color:#99e6ff}
+header:has(+main) .cv:hover{border-color:#95deff;color:#b8ebff}
+header:has(+main) .tools{gap:clamp(10px,1.25vw,24px)}
+header .tools .fxKey,#light .line .fxKey,#characters.cinema #camActions .fxKey{
+ display:inline-flex;align-items:center;justify-content:center;flex:none;width:38px;height:38px;
+ border:1px solid #c1e1ff33;background:#12213766;border-radius:50%;color:#9ce4ff;
+ padding:0;cursor:pointer;transition:background .22s,border-color .22s,color .22s
+}
+#light:not(:has(.inspect)) .line .fxKey{display:none}
+header .tools .fxKey:hover,#light .line .fxKey:hover,#characters.cinema #camActions .fxKey:hover{background:#28425e88;border-color:#94e6ffc4;color:#fff}
+.tools .fxKey[aria-pressed=false],#light .line .fxKey[aria-pressed=false],#characters.cinema #camActions .fxKey[aria-pressed=false]{color:#a7afc1;background:transparent}
+.fxKey:focus-visible,#rosterToggle:focus-visible{outline:2px solid #98e9ff;outline-offset:3px}
+#rewind.listen{color:#acf0ff}
+#rosterToggle{
+ position:absolute;z-index:4;top:11px;left:50%;transform:translateX(-50%);border:1px solid #b5dfff38;border-radius:30px;
+ padding:7px 15px;min-height:33px;font-size:12px;line-height:1.2;font-weight:650;color:#d4edff;background:#0b1528d9
+}
+#rosterToggle:is(:hover,[aria-pressed=true]){color:#a3ecff;border-color:#9ee7ff70;background:#182c45}
+#characters.detail #rosterToggle{display:none}
+#characters:not(.detail) #castState{pointer-events:none}
+#characters:not(.detail) #castView.failed~.stageTools #castState{pointer-events:auto}
+#light:has(.inspect) .line #modalTitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#characters #portraits button[hidden]{display:none}
+#characters #portraits button[data-pick="6"]{margin-left:10px}
+#characters #portraits button[data-pick="6"]:before{content:'';position:absolute;left:-12px;top:12%;height:76%;border-left:1px solid #a7cff738}
+@media(max-width:760px){
+ header:has(+main) .tools{gap:10px}
+ header .tools .fxKey,#light .line .fxKey,#characters.cinema #camActions .fxKey{width:34px;height:34px}
+ #rosterToggle{top:10px;font-size:11px;min-height:32px;padding:5px 11px}
+ #light:has(.inspect)>.line{gap:6px}
+ #light:has(.inspect) #assetSteps{gap:3px}
+ #characters.cinema #cutTitle{max-width:49%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ #rewind.listen svg{color:#a6e5ff}
+}
+@media(max-width:500px){
+ #characters:not(.detail) #rosterToggle{right:10px;left:auto;transform:none}
+ #characters:not(.detail) .stageTools{left:50%;right:auto;transform:translateX(-50%);white-space:nowrap}
+ #characters:not(.detail) #castState{font-size:10px}
+}
+@media(max-width:380px){
+ header:has(+main) .tools{gap:6px}
+ #characters:not(.detail) #castView.loaded~.stageTools #castState{display:none}
+ #characters.cinema #cutTitle{max-width:46%}
+}
+@media(prefers-reduced-motion:reduce){header:has(+main) .brand:hover img{transform:none}}
+
+#characters:not(.detail) #rosterToggle{border-radius:8px;top:10px}
+@media(min-width:761px){
+ #characters:not(.detail) #rosterToggle{top:12px}
+ #characters:not(.detail) .trackCast #portraits button{width:clamp(54px,5.75vw,86px)}
+}
+@media(max-width:500px){
+ #characters:not(.detail) #rosterToggle{top:8px}
+ #characters:not(.detail) .stageTools{top:8px;min-height:32px}
+}
+@media(max-width:360px){#characters:not(.detail) #castState{font-size:9px}}
+
+@media(max-width:760px){
+ .edition:has(.listen) .editionTabs span{display:none}
+ .edition:has(.listen) .editionTabs{gap:12px}
+ .edition:has(.listen) .markActions{gap:6px}
+ .edition #rewind.listen{gap:4px}
+ .edition #rewind.listen span{display:inline;font-size:11px;line-height:1.15;max-width:62px}
+ .edition #rewind.listen svg{width:16px}
+}
+@media(max-width:370px){
+ .edition:has(.listen) .editionTabs{gap:7px}
+ .edition:has(.listen) .editionTabs button{font-size:10px}
+ .edition #rewind.listen span{max-width:44px;font-size:10px}
+}
+@media(max-width:342px){
+ .edition #rewind.listen svg{display:none}
+}
